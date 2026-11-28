@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# GraphQL-Introspection (nur für Editor-Autovervollständigung, wird per `pnpm codegen` erzeugt)
+src/lib/shopify/*/types/*.schema.json
