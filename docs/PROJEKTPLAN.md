@@ -35,8 +35,8 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
                       │ Polling (Cron) oder Webhook
                       ▼
             ┌────────────────────┐
-            │  Sync (Next.js     │  Route Handler + Cron
-            │  Route Handler)    │  bucht Bestand pro Standort ab
+            │  Sync (Next.js     │  Route Handler, extern per Cron
+            │  Route Handler)    │  aufgerufen; bucht Bestand pro Standort ab
             └─────────┬──────────┘
                       │ Admin API
                       ▼
@@ -50,7 +50,7 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
           │ Storefront API         │ Webhooks (Bestand/Produkt)
           ▼                        ▼
 ┌──────────────────────────────────────────────┐
-│ Next.js (App Router, dieses Repo)            │
+│ Next.js (App Router, dieses Repo) auf Render │
 │  • Shop, Automaten-Seiten, Karte (Leaflet)   │
 │  • ISR + On-Demand-Revalidation              │
 └──────────────────────────────────────────────┘
@@ -65,7 +65,8 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
 | Automaten | Nayax (Lynx API) | Ist im Automaten verbaut |
 | Karte | Leaflet + OpenStreetMap-Tiles | Kein Google-Consent nötig (DSGVO) |
 | Analytics | Plausible oder Umami (cookieless) + Shopify Analytics (`@shopify/hydrogen-react`) + Shopify Customer Events für den Checkout | Datenschutzfreundlich, ein Reporting in Shopify |
-| Hosting | Vercel (inkl. Cron) | Passt zu Next.js, ISR und Cron ohne Zusatzaufwand |
+| Hosting | Render Web Service (Node, Starter, Region Frankfurt) | Kein eigenes Backend nötig, kommerziell günstig, EU-Region. Details in Abschnitt 4a |
+| Cron | Externer Aufruf (GitHub Actions oder cron-job.org) mit `CRON_SECRET` | Spart einen separaten Render-Cron-Dienst |
 
 ### Datenmodell in Shopify
 
@@ -82,6 +83,7 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
   - `tcg.game` (Pokémon, One Piece, …)
   - `tcg.set`, `tcg.product_type` (Booster, Display, ETB, …)
   - `tcg.release_date`
+- **Shop-Metafeld `sync.nayax_cursor`**: letzte verarbeitete Nayax-Transaktion (ID bzw. Zeitstempel). Damit wird kein Verkauf doppelt gebucht, und es braucht keine eigene Datenbank.
 - **Fachbelegung (Planogramm)**: Zuordnung Nayax-Fach → Shopify-Variante. Wo sie gespeichert wird, ist noch offen (Metafeld am Metaobject als JSON oder Nayax Product Map als führendes System), siehe offene Fragen.
 
 ### Routen
@@ -95,19 +97,35 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
 | `/produkt/[handle]` | Produktdetail | ISR |
 | `/warenkorb` | Cart (Storefront API), Weiterleitung zum Shopify-Checkout | dynamisch |
 | `/api/revalidate` | Shopify-Webhooks → `revalidateTag` | Route Handler |
-| `/api/sync/nayax` | Nayax-Verkäufe → Shopify-Bestand | Route Handler (Cron) |
+| `/api/sync/nayax` | Nayax-Verkäufe → Shopify-Bestand, geschützt per `CRON_SECRET` | Route Handler (externer Cron) |
 | `/impressum`, `/datenschutz`, `/agb`, `/widerruf` | Rechtstexte (aus Shopify Policies) | statisch |
 
 ## 4. Bestandsabgleich der Automaten
 
 1. **Befüllen**: Der Betreiber bucht Ware in Shopify vom Lager auf den Standort des Automaten um (Inventory Transfer oder Shopify-POS-App am Automaten).
 2. **Verkauf**: Nayax meldet den Verkauf mit Fachnummer. Der Sync ordnet das Fach einer Shopify-Variante zu und reduziert den Bestand am Standort des Automaten.
-   - Idempotent über die Nayax-Transaktions-ID, damit Verkäufe nicht doppelt gebucht werden.
+   - Idempotent über die Nayax-Transaktions-ID: Der Sync liest den Cursor aus dem Shop-Metafeld `sync.nayax_cursor`, bucht nur neuere Transaktionen und schreibt den Cursor danach zurück.
 3. **Abgleich**: Beim Befüllen prüft der Betreiber den Ist-Bestand und korrigiert Abweichungen (Barzahlungen, Fehlausgaben).
 4. **Anzeige**: Die Automaten-Seite zeigt den Bestand mit „Stand: <Zeit des letzten Syncs>“.
 5. **Optional**: Die Fachbelegung aus Shopify als `VC_product.xlsx` exportieren und per USB-Stick in den Automaten importieren (Format: Handbuch S. 26).
 
 **Fallback ohne Nayax-API:** Der Betreiber bucht nur manuell beim Befüllen und Abgleichen. Die Seite zeigt dann „ungefährer Bestand“ an.
+
+## 4a. Hosting (Render)
+
+- **Diensttyp**: Web Service (Node), **nicht** Static Site. ISR, Route Handler und Webhooks brauchen einen laufenden Server.
+  - Build: `pnpm install --frozen-lockfile && pnpm build`
+  - Start: `pnpm start`
+- **Tarif**: Starter oder höher. Im Free-Tarif schläft der Dienst nach etwa 15 Minuten ein, und der erste Aufruf dauert dann bis zu einer Minute. Das schadet Kunden und SEO und lässt Shopify-Webhooks in Zeitüberschreitung laufen.
+- **Region**: Frankfurt.
+- **ISR-Cache**: liegt auf der lokalen Platte und ist nach jedem Deploy leer. Mit einer Instanz ist das unkritisch. Bei mehreren Instanzen einen gemeinsamen Cache Handler (z. B. Redis) einführen.
+- **Cron**: externer Aufruf von `/api/sync/nayax` mit Header `Authorization: Bearer <CRON_SECRET>`, z. B. alle 5–10 Minuten per GitHub Actions oder cron-job.org.
+- **Bilder**: eigener `next/image`-Loader, der die Größe über das Shopify-CDN erzeugt (`?width=…`). Dann muss der Render-Server keine Bilder verarbeiten.
+- **CDN**: Vor einem Web Service hat Render keins. Bei Bedarf Cloudflare vorschalten.
+- **Health Check**: `/api/health` als Health-Check-Pfad in Render eintragen.
+- **Alternativen**:
+  - Vercel Pro: ab ca. 20 $/Monat pro Nutzer. Der Hobby-Tarif ist für kommerzielle Seiten nicht erlaubt.
+  - Hetzner + Coolify: günstiger, aber die Server-Pflege liegt bei uns.
 
 ## 5. SEO
 
@@ -116,7 +134,7 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
 - JSON-LD: `Product`/`Offer` (Shop), `LocalBusiness`/`Store` mit `geo` und `openingHours` (Automaten)
 - Shopify-Online-Store-Theme per Passwort schützen, damit `*.myshopify.com` nicht als Duplicate Content indexiert wird
 - **Lokal:** Google-Unternehmensprofil pro Automat, verlinkt auf `/automaten/[slug]`, mit eigenem Text und Fotos pro Standort
-- `next/image` mit Shopify-CDN, Core Web Vitals überwachen
+- `next/image` mit Shopify-CDN-Loader, Core Web Vitals überwachen
 
 ## 6. Analytics & Datenschutz
 
@@ -133,7 +151,8 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
 - [ ] Nayax: Prüfen, ob die Fachnummer pro Verkauf ankommt (MDB-Item-Nummer, Product Map)
 - [ ] Shopify-Shop anlegen, Headless-Channel installieren, Storefront- und Admin-Tokens anlegen
 - [ ] Standorte und Metaobject-Definition in Shopify anlegen
-- [ ] Vercel-Projekt, Domain, Umgebungsvariablen
+- [ ] Render Web Service (Starter, Frankfurt) mit Repo verbinden, Domain, Umgebungsvariablen
+- [ ] Health-Check-Route `/api/health`
 - [ ] Standard-Passwörter am Automaten ändern (Handbuch nennt `000000` / `73194653`)
 
 ### M1: Shop-Grundgerüst (Woche 2–3)
@@ -152,7 +171,8 @@ Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
 ### M3: Nayax-Sync (Woche 4–5)
 - [ ] Nayax-Client, Abfrage der Verkäufe pro Automat
 - [ ] Mapping Fach → Variante
-- [ ] Cron-Job `/api/sync/nayax`, idempotent mit Speicher für verarbeitete Transaktionen (z. B. Vercel KV / Upstash)
+- [ ] Route `/api/sync/nayax`, idempotent über den Cursor im Shop-Metafeld `sync.nayax_cursor`
+- [ ] Externen Cron einrichten (GitHub Actions oder cron-job.org) mit `CRON_SECRET`
 - [ ] Monitoring: Alarm bei fehlgeschlagenem Sync oder unbekanntem Fach
 
 ### M4: SEO, Analytics, Launch (Woche 5–6)

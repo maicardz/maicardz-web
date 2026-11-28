@@ -18,4 +18,4 @@ pnpm dev                     # http://localhost:3000
 - Shopify Storefront API + Admin API
 - Nayax Lynx API (Bestandsabgleich der Automaten)
 - Leaflet + OpenStreetMap (Karte)
-- Hosting: Vercel
+- Hosting: Render (Web Service, Region Frankfurt)
