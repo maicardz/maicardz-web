@@ -18,7 +18,7 @@ Die Seite soll schnell und günstig online gehen. Der Bestand kommt automatisch 
 - Impressum, Datenschutz, cookielose Analytics, SEO
 
 **Out of Scope (v1)**
-- Online-Shop und Online-Zahlung. Entscheidung 28.11.2026: Shopify (ca. 36 €/Monat) lohnt sich zum Start nicht. Ein früher Shopify-Client liegt in der Git-Historie (Commit `d1f9eec`), falls der Shop später kommt.
+- Online-Shop und Online-Zahlung. Entscheidung 28.11.2026: Shopify (ca. 36 €/Monat) lohnt sich zum Start nicht. Ein früher Shopify-Client liegt in der Git-Historie (Commit `79aae86`), falls der Shop später kommt.
 - CMS oder Admin-Oberfläche
 - Reservierung von Automaten-Ware
 - Einzelkarten
