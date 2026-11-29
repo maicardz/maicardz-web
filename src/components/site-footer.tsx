@@ -12,7 +12,7 @@ export function SiteFooter() {
             <span className="font-heading font-semibold">{siteConfig.name}</span>
             <p className="max-w-sm text-sm text-muted-foreground">{siteConfig.description}</p>
           </div>
-          <nav aria-label="Shop und Automaten" className="flex gap-4 text-sm">
+          <nav aria-label="Seiten" className="flex gap-4 text-sm">
             {siteConfig.mainNav.map((item) => (
               <Link key={item.href} href={item.href} className="hover:underline">
                 {item.title}

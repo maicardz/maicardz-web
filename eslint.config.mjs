@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Generierte GraphQL-Typen (pnpm codegen)
-    "src/lib/shopify/*/types/**",
   ]),
 ]);
 
