@@ -15,6 +15,7 @@ export function getMachine(slug: string): Machine | undefined {
 
 export type MachineProducts = {
   updatedAt: string;
+  isSample: boolean;
   products: MachineProduct[];
 };
 
@@ -24,13 +25,13 @@ export async function getMachineProducts(machine: Machine): Promise<MachineProdu
   const products = groupByProduct(inventory).sort(
     (a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "de"),
   );
-  return { updatedAt: inventory.updatedAt, products };
+  return { updatedAt: inventory.updatedAt, isSample: inventory.isSample ?? false, products };
 }
 
 export async function getMachineProduct(machine: Machine, productSlug: string) {
-  const { updatedAt, products } = await getMachineProducts(machine);
+  const { products, ...meta } = await getMachineProducts(machine);
   const product = products.find((entry) => entry.slug === productSlug);
-  return product ? { updatedAt, product } : undefined;
+  return product ? { ...meta, product } : undefined;
 }
 
 function groupByProduct(inventory: Inventory): MachineProduct[] {

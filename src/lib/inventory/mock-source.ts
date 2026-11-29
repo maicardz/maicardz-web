@@ -27,6 +27,7 @@ export const mockInventorySource: InventorySource = {
     return {
       updatedAt: new Date().toISOString(),
       slots: slotsByMachine[nayaxMachineId] ?? [],
+      isSample: true,
     };
   },
 };

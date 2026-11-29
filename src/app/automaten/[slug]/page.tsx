@@ -8,6 +8,8 @@ import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { MachineMapLoader } from "@/components/map/machine-map-loader";
 import { ProductBrowser } from "@/components/products/product-browser";
+import { SampleDataNotice } from "@/components/products/sample-data-notice";
+import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
@@ -54,28 +56,41 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
 
   return (
     <>
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-col gap-2">
+      <FadeIn className="grid gap-6 md:grid-cols-[1fr_1.15fr]">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
             <MachineStatusBadge status={machine.status} />
-            <h1 className="font-heading text-3xl font-bold tracking-tight">{machine.name}</h1>
+            <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+              Automat · {machine.address.city}
+            </span>
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{machine.name}</h1>
           </div>
-          <div className="flex items-start gap-2">
-            <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="flex flex-col gap-1">
-              <span>{formatAddress(machine)}</span>
-              {machine.locationHint ? (
-                <span className="text-sm text-muted-foreground">{machine.locationHint}</span>
-              ) : null}
+          <dl className="flex flex-col gap-4 rounded-2xl border bg-card p-5">
+            <div className="flex items-start gap-3">
+              <dt className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <MapPinIcon className="size-4" />
+                <span className="sr-only">Adresse</span>
+              </dt>
+              <dd className="flex flex-col gap-1 pt-1">
+                <span>{formatAddress(machine)}</span>
+                {machine.locationHint ? (
+                  <span className="text-sm text-muted-foreground">{machine.locationHint}</span>
+                ) : null}
+              </dd>
             </div>
-          </div>
-          <div className="flex items-start gap-2">
-            <ClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <OpeningHours hours={machine.openingHours} />
-          </div>
+            <div className="flex items-start gap-3">
+              <dt className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                <ClockIcon className="size-4" />
+                <span className="sr-only">Öffnungszeiten</span>
+              </dt>
+              <dd className="pt-1">
+                <OpeningHours hours={machine.openingHours} />
+              </dd>
+            </div>
+          </dl>
           <Button
-            variant="outline"
-            className="w-fit"
+            size="lg"
+            className="h-11 w-fit rounded-full px-5"
             nativeButton={false}
             render={<a href={directionsUrl(machine)} target="_blank" rel="noopener noreferrer" />}
           >
@@ -83,15 +98,18 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
             Route planen
           </Button>
         </div>
-        <MachineMapLoader markers={[toMapMarker(machine)]} className="h-64 md:h-full md:min-h-72" />
-      </section>
+        <MachineMapLoader markers={[toMapMarker(machine)]} className="h-72 md:h-full md:min-h-96" />
+      </FadeIn>
 
-      <section className="flex flex-col gap-4" aria-labelledby="bestand">
-        <h2 id="bestand" className="font-heading text-2xl font-semibold tracking-tight">
-          Im Automaten
-        </h2>
+      <section className="flex flex-col gap-5" aria-labelledby="bestand">
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-xs tracking-wide text-brand uppercase">Bestand</span>
+          <h2 id="bestand" className="text-3xl font-bold tracking-tight">
+            Im Automaten
+          </h2>
+        </div>
         {machine.status === "geplant" ? (
-          <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+          <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
             Dieser Automat ist bald für dich da. Schau demnächst wieder vorbei.
           </p>
         ) : (
@@ -105,17 +123,18 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
 }
 
 async function MachineInventory({ machine }: { machine: Machine }) {
-  const { updatedAt, products } = await getMachineProducts(machine);
+  const { updatedAt, isSample, products } = await getMachineProducts(machine);
 
   return (
     <>
+      {isSample ? <SampleDataNotice /> : null}
       {machine.status === "wartung" ? (
         <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           <WrenchIcon className="size-4 shrink-0" />
           Der Automat wird gerade gewartet. Kauf ist eventuell nicht möglich.
         </p>
       ) : null}
-      <p className="-mt-2 text-sm text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p>
+      <p className="-mt-2 font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p>
       <ProductBrowser machineSlug={machine.slug} products={products} />
     </>
   );

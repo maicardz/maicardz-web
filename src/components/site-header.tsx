@@ -1,22 +1,24 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { siteConfig } from "@/lib/site";
+import { Wordmark } from "@/components/brand";
+import { MainNav } from "@/components/main-nav";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/70">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-6 px-4">
-        <Link href="/" className="font-heading text-lg font-semibold tracking-tight">
-          {siteConfig.name}
+    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md supports-backdrop-filter:bg-background/65">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4">
+        <Link
+          href="/"
+          aria-label="maicardz – Startseite"
+          className="shrink-0 rounded-md transition-transform outline-none hover:-rotate-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <Wordmark priority className="h-7 sm:h-9" />
         </Link>
-        <nav aria-label="Hauptnavigation" className="flex items-center gap-1">
-          {siteConfig.mainNav.map((item) => (
-            <Button key={item.href} variant="ghost" nativeButton={false} render={<Link href={item.href} />}>
-              {item.title}
-            </Button>
-          ))}
-        </nav>
+        <div className="flex items-center sm:gap-1">
+          <MainNav />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

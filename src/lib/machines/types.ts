@@ -60,6 +60,8 @@ export type Inventory = {
   /** ISO-Zeitstempel des Abrufs. */
   updatedAt: string;
   slots: InventorySlot[];
+  /** Beispieldaten statt echtem Bestand (Testquelle). Die Seite weist dann darauf hin. */
+  isSample?: boolean;
 };
 
 /** Ein Produkt im Automaten. Mehrere Fächer mit demselben Produkt werden zusammengefasst. */
