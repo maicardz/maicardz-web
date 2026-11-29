@@ -1,0 +1,99 @@
+import "server-only";
+
+import { catalog } from "@/content/products";
+import { machines } from "@/content/machines";
+import { getInventory } from "@/lib/inventory";
+import type { Inventory, Machine, MachineProduct } from "@/lib/machines/types";
+
+export function getMachines(): Machine[] {
+  return machines;
+}
+
+export function getMachine(slug: string): Machine | undefined {
+  return machines.find((machine) => machine.slug === slug);
+}
+
+export type MachineProducts = {
+  updatedAt: string;
+  products: MachineProduct[];
+};
+
+/** Produkte eines Automaten: verfügbare zuerst, dann alphabetisch. */
+export async function getMachineProducts(machine: Machine): Promise<MachineProducts> {
+  const inventory = await getInventory(machine.nayaxMachineId);
+  const products = groupByProduct(inventory).sort(
+    (a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "de"),
+  );
+  return { updatedAt: inventory.updatedAt, products };
+}
+
+export async function getMachineProduct(machine: Machine, productSlug: string) {
+  const { updatedAt, products } = await getMachineProducts(machine);
+  const product = products.find((entry) => entry.slug === productSlug);
+  return product ? { updatedAt, product } : undefined;
+}
+
+function groupByProduct(inventory: Inventory): MachineProduct[] {
+  const byCode = new Map<string, MachineProduct>();
+
+  for (const slot of inventory.slots) {
+    const existing = byCode.get(slot.productCode);
+    if (existing) {
+      existing.stock += slot.stock;
+      existing.priceCents = Math.min(existing.priceCents, slot.priceCents);
+      existing.slots.push(slot.slot);
+      continue;
+    }
+
+    const entry = catalog[slot.productCode] ?? {
+      slug: slugify(slot.productName),
+      name: slot.productName,
+      game: "sonstiges",
+      category: "sonstiges",
+    };
+    byCode.set(slot.productCode, {
+      ...entry,
+      code: slot.productCode,
+      priceCents: slot.priceCents,
+      stock: slot.stock,
+      slots: [slot.slot],
+    });
+  }
+
+  return [...byCode.values()];
+}
+
+function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .replaceAll("ä", "ae")
+    .replaceAll("ö", "oe")
+    .replaceAll("ü", "ue")
+    .replaceAll("ß", "ss")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function formatAddress(machine: Machine): string {
+  const { street, postalCode, city } = machine.address;
+  return `${street}, ${postalCode} ${city}`;
+}
+
+/** Routenplanung als normaler Link, ohne eingebettete Google-Dienste. */
+export function directionsUrl(machine: Machine): string {
+  const { lat, lng } = machine.coordinates;
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
+export function toMapMarker(machine: Machine) {
+  return {
+    slug: machine.slug,
+    name: machine.name,
+    address: formatAddress(machine),
+    lat: machine.coordinates.lat,
+    lng: machine.coordinates.lng,
+    active: machine.status === "aktiv",
+  };
+}

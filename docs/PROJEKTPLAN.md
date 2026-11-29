@@ -1,209 +1,160 @@
 # Projektplan Maicardz
 
-Stand: 28.11.2026
+Stand: 29.11.2026
 
 ## 1. Ziel
 
-Eine Website für den Verkauf von TCG-Produkten (Pokémon, One Piece, Yu-Gi-Oh!, Lorcana, …) über zwei Kanäle:
+Eine Website für TCG-Verkaufsautomaten (Pokémon, One Piece, Yu-Gi-Oh!, Lorcana, …). Pro Automat gibt es eine Seite mit Standort (Karte), Öffnungszeiten und den Produkten, die gerade im Automaten sind. Man kann darin suchen und jedes Produkt im Detail ansehen. Weitere Automaten kommen später dazu.
 
-1. **Verkaufsautomaten**: Pro Automat eine Seite mit Standort (Karte), Öffnungszeiten und aktuellem Bestand. Weitere Automaten kommen später dazu.
-2. **Online-Shop**: Verkauf des Bestands, der gerade in keinem Automaten liegt (Lager).
-
-Produkte und Bestand werden an **einer** Stelle gepflegt (Shopify).
+Die Seite soll schnell und günstig online gehen. Der Bestand kommt automatisch aus Nayax, niemand pflegt ihn von Hand.
 
 ## 2. Scope
 
 **In Scope (v1)**
-- Online-Shop (Sealed-Ware) mit Shopify-Checkout
 - Übersicht aller Automaten mit Karte
-- Automaten-Detailseite mit Bestand, Standort und Öffnungszeiten
-- Automatischer Bestandsabgleich der Automaten über Nayax
-- Rechtstexte (Impressum, Datenschutz, AGB, Widerruf), Consent, Analytics, SEO
+- Automatenseite: Standort, Öffnungszeiten, Produktliste mit Suche und Filter
+- Produktdetailseite pro Automat
+- Fachbelegung, Preise und Bestand automatisch aus Nayax
+- Impressum, Datenschutz, cookielose Analytics, SEO
 
 **Out of Scope (v1)**
-- Einzelkarten / Cardmarket-Anbindung (später prüfen)
-- Reservierung von Automaten-Ware online („Click & Collect am Automaten“)
-- Kundenkonten über den Shopify-Standard hinaus
-- Mehrsprachigkeit (Struktur aber offen halten)
+- Online-Shop und Online-Zahlung. Entscheidung 28.11.2026: Shopify (ca. 36 €/Monat) lohnt sich zum Start nicht. Ein früher Shopify-Client liegt in der Git-Historie (Commit `79aae86`), falls der Shop später kommt.
+- CMS oder Admin-Oberfläche
+- Reservierung von Automaten-Ware
+- Einzelkarten
+- Mehrsprachigkeit
 
 ## 3. Architektur
 
 ```
-            ┌────────────────────┐
-            │   Nayax (Lynx API) │  Verkäufe pro Automat / Fach
-            └─────────┬──────────┘
-                      │ Polling (Cron) oder Webhook
-                      ▼
-            ┌────────────────────┐
-            │  Sync (Next.js     │  Route Handler, extern per Cron
-            │  Route Handler)    │  aufgerufen; bucht Bestand pro Standort ab
-            └─────────┬──────────┘
-                      │ Admin API
-                      ▼
-┌──────────────────────────────────────────────┐
-│ Shopify (Source of Truth)                    │
-│  • Produkte, Preise, SEO-Felder              │
-│  • Standorte: "Lager" + 1 je Automat         │
-│  • Metaobject "Automat" (Adresse, Geo, …)    │
-│  • Checkout, Zahlung, Steuern, Versand       │
-└─────────┬────────────────────────┬───────────┘
-          │ Storefront API         │ Webhooks (Bestand/Produkt)
-          ▼                        ▼
-┌──────────────────────────────────────────────┐
-│ Next.js (App Router, dieses Repo) auf Render │
-│  • Shop, Automaten-Seiten, Karte (Leaflet)   │
-│  • ISR + On-Demand-Revalidation              │
-└──────────────────────────────────────────────┘
+Nayax Lynx API ──(serverseitig, gecacht ~5 Min.)──▶ Next.js ──▶ Besucher
+  • Fachbelegung: Fach → Produktcode, Preis
+  • Bestand pro Fach
+
+Repo (src/content)
+  • machines.ts: Standort, Öffnungszeiten, Nayax-ID je Automat
+  • products.ts: Bild, Beschreibung, TCG je Nayax-Produktcode
 ```
+
+- **Kein eigenes Backend, keine Datenbank.** Next.js liest Nayax in Server Components. `use cache` hält das Ergebnis bis zu 5 Minuten (`cacheLife`). Fällt Nayax aus, bleibt der letzte Stand sichtbar, mit „Stand: …“.
+- **Datenquelle austauschbar:** `src/lib/inventory/source.ts` definiert die Schnittstelle. Bis der API-Zugang steht, liefert `mock-source.ts` Testdaten. Danach kommt eine Nayax-Quelle dazu, die Seiten bleiben gleich.
+- **Suche** läuft im Browser über die Produkte des Automaten. Das sind wenige Dutzend, ein Suchserver ist nicht nötig.
+- Liefert Nayax nur Verkäufe und keinen Bestand, kommt SQLite dazu (Befüllmenge minus Verkäufe, Abgleich per Cron). Das entscheidet sich mit der API-Doku.
 
 ### Stack
 
 | Bereich | Wahl | Begründung |
 |---|---|---|
-| Frontend | Next.js (App Router), TypeScript, Tailwind | SSR/ISR für SEO, Headless-Flexibilität |
-| Commerce | Shopify (Basic) + Storefront API + Admin API | Checkout, Zahlung, Steuern, Rechtliches fertig |
-| Automaten | Nayax (Lynx API) | Ist im Automaten verbaut |
+| Frontend | Next.js (App Router, Cache Components), TypeScript, Tailwind, shadcn/ui | SSR/ISR für SEO, kein eigenes Backend nötig |
+| Daten | Nayax Lynx API + Dateien im Repo | Nayax ist schon im Automaten verbaut, keine doppelte Pflege |
 | Karte | Leaflet + OpenStreetMap-Tiles | Kein Google-Consent nötig (DSGVO) |
-| Analytics | Plausible oder Umami (cookieless) + Shopify Analytics (`@shopify/hydrogen-react`) + Shopify Customer Events für den Checkout | Datenschutzfreundlich, ein Reporting in Shopify |
-| Hosting | Render Web Service (Node, Starter, Region Frankfurt) | Kein eigenes Backend nötig, kommerziell günstig, EU-Region. Details in Abschnitt 4a |
-| Cron | Externer Aufruf (GitHub Actions oder cron-job.org) mit `CRON_SECRET` | Spart einen separaten Render-Cron-Dienst |
+| Analytics | Plausible oder Umami (cookielos) | Kein Consent-Banner nötig |
+| Hosting | Docker auf Hetzner Cloud (ca. 5 €/Monat), Caddy für HTTPS | Günstig, Server in Deutschland. Details in Abschnitt 5 |
+| Deploy | GitHub Actions → GitHub Container Registry → SSH `docker compose up` | Push auf `main` geht automatisch live |
 
-### Datenmodell in Shopify
+### Datenmodell
 
-- **Standorte (Locations)**
-  - `Lager`: „Online-Bestellungen ausführen“ **an**
-  - `Automat <Name>`: „Online-Bestellungen ausführen“ **aus**
-- **Metaobject `vending_machine`**
-  - `name`, `slug`, `location_id` (Verknüpfung zum Shopify-Standort)
-  - `address`, `latitude`, `longitude`
-  - `opening_hours` (Öffnungszeiten des Gebäudes), `description`, `images`
-  - `nayax_machine_id`
-  - `status` (aktiv / Wartung / geplant)
-- **Produkt-Metafelder**
-  - `tcg.game` (Pokémon, One Piece, …)
-  - `tcg.set`, `tcg.product_type` (Booster, Display, ETB, …)
-  - `tcg.release_date`
-- **Shop-Metafeld `sync.nayax_cursor`**: letzte verarbeitete Nayax-Transaktion (ID bzw. Zeitstempel). Damit wird kein Verkauf doppelt gebucht, und es braucht keine eigene Datenbank.
-- **Fachbelegung (Planogramm)**: Zuordnung Nayax-Fach → Shopify-Variante. Wo sie gespeichert wird, ist noch offen (Metafeld am Metaobject als JSON oder Nayax Product Map als führendes System), siehe offene Fragen.
+Siehe `src/lib/machines/types.ts`.
+
+- **Machine** (Repo): `slug`, `name`, `nayaxMachineId`, `status` (aktiv / wartung / geplant), Adresse, Koordinaten, Öffnungszeiten des Gebäudes, Lagehinweis
+- **InventorySlot** (Nayax): Fach, Produktcode, Produktname, Preis in Cent, Bestand
+- **CatalogEntry** (Repo, Schlüssel = Nayax-Produktcode): Slug, Name, TCG, Kategorie, Beschreibung, Bild. Produkte ohne Eintrag erscheinen mit dem Namen aus Nayax und ohne Bild.
+- **MachineProduct** (berechnet): Fächer mit gleichem Produkt zusammengefasst, Bestand summiert
 
 ### Routen
 
 | Route | Inhalt | Rendering |
 |---|---|---|
-| `/` | Startseite: Automaten-Teaser, neue Produkte | ISR |
-| `/automaten` | Karte + Liste aller Automaten | ISR |
-| `/automaten/[slug]` | Standort, Karte, Öffnungszeiten, Bestand | ISR, Revalidation bei Bestandsänderung |
-| `/shop`, `/shop/[game]` | Produktliste, Filter nach TCG | ISR |
-| `/produkt/[handle]` | Produktdetail | ISR |
-| `/warenkorb` | Cart (Storefront API), Weiterleitung zum Shopify-Checkout | dynamisch |
-| `/api/revalidate` | Shopify-Webhooks → `revalidateTag` | Route Handler |
-| `/api/sync/nayax` | Nayax-Verkäufe → Shopify-Bestand, geschützt per `CRON_SECRET` | Route Handler (externer Cron) |
-| `/impressum`, `/datenschutz`, `/agb`, `/widerruf` | Rechtstexte (aus Shopify Policies) | statisch |
+| `/` | Startseite, Automaten-Teaser | statisch |
+| `/automaten` | Karte + Liste aller Automaten | statisch |
+| `/automaten/[slug]` | Standort, Karte, Öffnungszeiten, Produkte mit Suche | Partial Prerender, Bestand alle 5 Min. neu |
+| `/automaten/[slug]/[produkt]` | Produktdetail: Bild, Preis, Bestand, Fach, Standort | Partial Prerender |
+| `/api/health` | Health-Check für Docker | dynamisch |
+| `/impressum`, `/datenschutz` | Rechtstexte | statisch |
 
-## 4. Bestandsabgleich der Automaten
+## 4. Bestand aus Nayax
 
-1. **Befüllen**: Der Betreiber bucht Ware in Shopify vom Lager auf den Standort des Automaten um (Inventory Transfer oder Shopify-POS-App am Automaten).
-2. **Verkauf**: Nayax meldet den Verkauf mit Fachnummer. Der Sync ordnet das Fach einer Shopify-Variante zu und reduziert den Bestand am Standort des Automaten.
-   - Idempotent über die Nayax-Transaktions-ID: Der Sync liest den Cursor aus dem Shop-Metafeld `sync.nayax_cursor`, bucht nur neuere Transaktionen und schreibt den Cursor danach zurück.
-3. **Abgleich**: Beim Befüllen prüft der Betreiber den Ist-Bestand und korrigiert Abweichungen (Barzahlungen, Fehlausgaben).
-4. **Anzeige**: Die Automaten-Seite zeigt den Bestand mit „Stand: <Zeit des letzten Syncs>“.
-5. **Optional**: Die Fachbelegung aus Shopify als `VC_product.xlsx` exportieren und per USB-Stick in den Automaten importieren (Format: Handbuch S. 26).
+1. **Befüllen:** Der Betreiber befüllt den Automaten und erfasst das in Nayax (App oder Management Suite).
+2. **Verkauf:** Nayax zieht den Bestand des Fachs automatisch ab.
+3. **Anzeige:** Die Website liest Fachbelegung und Bestand aus Nayax und zeigt „Stand: <Zeit des Abrufs>“.
+4. **Neues Produkt:** Erscheint automatisch. Für Bild und Beschreibung einen Eintrag in `src/content/products.ts` ergänzen.
 
-**Fallback ohne Nayax-API:** Der Betreiber bucht nur manuell beim Befüllen und Abgleichen. Die Seite zeigt dann „ungefährer Bestand“ an.
+Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können Produktbilder in Nayax hinterlegt werden? Siehe offene Fragen.
 
-## 4a. Hosting (Render)
+## 5. Hosting
 
-- **Diensttyp**: Web Service (Node), **nicht** Static Site. ISR, Route Handler und Webhooks brauchen einen laufenden Server.
-  - Build: `pnpm install --frozen-lockfile && pnpm build`
-  - Start: `pnpm start`
-- **Tarif**: Starter oder höher. Im Free-Tarif schläft der Dienst nach etwa 15 Minuten ein, und der erste Aufruf dauert dann bis zu einer Minute. Das schadet Kunden und SEO und lässt Shopify-Webhooks in Zeitüberschreitung laufen.
-- **Region**: Frankfurt.
-- **ISR-Cache**: liegt auf der lokalen Platte und ist nach jedem Deploy leer. Mit einer Instanz ist das unkritisch. Bei mehreren Instanzen einen gemeinsamen Cache Handler (z. B. Redis) einführen.
-- **Cron**: externer Aufruf von `/api/sync/nayax` mit Header `Authorization: Bearer <CRON_SECRET>`, z. B. alle 5–10 Minuten per GitHub Actions oder cron-job.org.
-- **Bilder**: eigener `next/image`-Loader, der die Größe über das Shopify-CDN erzeugt (`?width=…`). Dann muss der Render-Server keine Bilder verarbeiten.
-- **CDN**: Vor einem Web Service hat Render keins. Bei Bedarf Cloudflare vorschalten.
-- **Health Check**: `/api/health` als Health-Check-Pfad in Render eintragen.
-- **Alternativen**:
-  - Vercel Pro: ab ca. 20 $/Monat pro Nutzer. Der Hobby-Tarif ist für kommerzielle Seiten nicht erlaubt.
-  - Hetzner + Coolify: günstiger, aber die Server-Pflege liegt bei uns.
+- **Server:** Hetzner Cloud, kleinster Typ, Ubuntu, Standort Deutschland. Ca. 4–5 €/Monat.
+- **Container:** `web` (Next.js `output: "standalone"`, Image ca. 300 MB) und `caddy` (HTTPS per Let's Encrypt, Weiterleitung `www` → ohne `www`). Siehe `deploy/`.
+- **Deploy:** Push auf `main` → Lint und Typecheck → Image bauen und nach `ghcr.io` pushen → per SSH `docker compose pull && up -d`. Jedes Image ist zusätzlich mit dem Commit-SHA getaggt, damit ist ein Rollback möglich.
+- **Cache:** Der Next-Cache liegt im Container und ist nach jedem Deploy leer. Bei einer Instanz ist das unkritisch.
+- **Backups:** Auf dem Server liegen keine Daten außer `.env`.
+- Einrichtung Schritt für Schritt: [deploy/README.md](../deploy/README.md)
 
-## 5. SEO
+## 6. SEO
 
-- `generateMetadata` mit den SEO-Feldern aus Shopify (`seo { title description }`)
+- `generateMetadata` je Automat und Produkt
 - `sitemap.ts`, `robots.ts`, Canonical-URLs, Open-Graph-Bilder
-- JSON-LD: `Product`/`Offer` (Shop), `LocalBusiness`/`Store` mit `geo` und `openingHours` (Automaten)
-- Shopify-Online-Store-Theme per Passwort schützen, damit `*.myshopify.com` nicht als Duplicate Content indexiert wird
-- **Lokal:** Google-Unternehmensprofil pro Automat, verlinkt auf `/automaten/[slug]`, mit eigenem Text und Fotos pro Standort
-- `next/image` mit Shopify-CDN-Loader, Core Web Vitals überwachen
+- JSON-LD: `LocalBusiness`/`Store` mit `geo` und `openingHours` je Automat, `Product`/`Offer` je Produkt
+- Google-Unternehmensprofil pro Automat, verlinkt auf `/automaten/[slug]`
 
-## 6. Analytics & Datenschutz
+## 7. Datenschutz
 
-- Website: Plausible oder Umami (ohne Cookies). Events: „Route geöffnet“, „Automat angesehen“, „In den Warenkorb“
-- Shopify Analytics im Headless-Frontend über `sendShopifyAnalytics` / `useShopifyCookies`
-- Checkout: Shopify Customer Events / Web Pixels
-- Consent-Banner nur, falls GA4 oder Ads-Pixel dazukommen. Consent dann über die Shopify Customer Privacy API abstimmen
-- Karte: OSM-Tiles. Den Tile-Server in der Datenschutzerklärung nennen oder Tiles über einen eigenen Proxy laden
+- Analytics cookielos (Plausible oder Umami), kein Consent-Banner
+- Karte: OSM-Tiles. Den Tile-Server in der Datenschutzerklärung nennen oder Tiles später über einen eigenen Proxy laden
+- „Route planen“ ist ein normaler Link zu Google Maps, nichts ist eingebettet
+- Hosting bei Hetzner in der Datenschutzerklärung nennen
 
-## 7. Meilensteine
+## 8. Meilensteine
 
-### M0: Klärung & Setup (Woche 1)
-- [ ] Nayax: API-Zugang beantragen (Lynx API) und Doku prüfen
-- [ ] Nayax: Prüfen, ob die Fachnummer pro Verkauf ankommt (MDB-Item-Nummer, Product Map)
-- [ ] Shopify-Shop anlegen, Headless-Channel installieren, Storefront- und Admin-Tokens anlegen
-- [ ] Standorte und Metaobject-Definition in Shopify anlegen
-- [ ] Render Web Service (Starter, Frankfurt) mit Repo verbinden, Domain, Umgebungsvariablen
-- [ ] Health-Check-Route `/api/health`
-- [ ] Standard-Passwörter am Automaten ändern (Handbuch nennt `000000` / `73194653`)
+### M1: Grundgerüst ✅
+- [x] Layout, Navigation, shadcn/ui
+- [x] Datenmodell, Testdaten, austauschbare Datenquelle
+- [x] `/automaten` mit Karte, Automatenseite mit Suche und Filter, Produktdetail
+- [x] Dockerfile, Compose mit Caddy, Deploy-Workflow, Health-Check
 
-### M1: Shop-Grundgerüst (Woche 2–3)
-- [ ] Storefront-API-Client (`src/lib/shopify`), typisiert mit GraphQL Codegen
-- [ ] Layout, Navigation, Design-Grundlagen
-- [ ] Produktliste, Filter nach TCG, Produktdetail
-- [ ] Warenkorb + Weiterleitung zum Checkout
-- [ ] Rechtstexte
+### M2: Online gehen
+- [ ] Echte Automaten-Stammdaten in `src/content/machines.ts`
+- [ ] Domain, Hetzner-Server, GitHub-Secrets ([deploy/README.md](../deploy/README.md))
+- [ ] Impressum und Datenschutz
+- [ ] Logo, Farben
 
-### M2: Automaten-Seiten (Woche 3–4)
-- [ ] Automaten-Daten aus Metaobjects laden
-- [ ] Bestand pro Standort über die Admin API (nur serverseitig)
-- [ ] `/automaten` mit Leaflet-Karte, `/automaten/[slug]`
-- [ ] Webhook `/api/revalidate` (inventory_levels/update, products/update)
+### M3: Nayax-Anbindung
+- [ ] API-Zugang (Lynx API) und Doku
+- [ ] Nayax-Quelle für `InventorySource`
+- [ ] Produktcodes, Bilder und Texte in `src/content/products.ts`
+- [ ] Falls nötig: SQLite und Cron für den Bestand
+- [ ] Monitoring: Hinweis bei fehlgeschlagenem Abruf
 
-### M3: Nayax-Sync (Woche 4–5)
-- [ ] Nayax-Client, Abfrage der Verkäufe pro Automat
-- [ ] Mapping Fach → Variante
-- [ ] Route `/api/sync/nayax`, idempotent über den Cursor im Shop-Metafeld `sync.nayax_cursor`
-- [ ] Externen Cron einrichten (GitHub Actions oder cron-job.org) mit `CRON_SECRET`
-- [ ] Monitoring: Alarm bei fehlgeschlagenem Sync oder unbekanntem Fach
-
-### M4: SEO, Analytics, Launch (Woche 5–6)
-- [ ] Metadaten, Sitemap, JSON-LD
-- [ ] Analytics, Pixels, ggf. Consent
+### M4: SEO und Analytics
+- [ ] Sitemap, robots, JSON-LD, OG-Bilder
+- [ ] Analytics
 - [ ] Google-Unternehmensprofil für den ersten Automaten
-- [ ] Lighthouse/CWV-Check, Testbestellung, Go-live
+- [ ] Lighthouse/CWV-Check
 
 ### Später
-- Weitere Automaten (nur Standort und Metaobject anlegen, sonst kein Code nötig)
-- Einzelkarten / Cardmarket
-- Benachrichtigung „wieder im Automaten verfügbar“
-- Reservierung / Abholung am Automaten
+- Weitere Automaten (Eintrag in `machines.ts`, sonst kein Code nötig)
+- Ansicht als Raster wie im Automaten
+- Suche über alle Automaten („Wo gibt es …?“)
+- Online-Shop (Shopify oder Stripe)
+- Benachrichtigung „wieder verfügbar“
 
-## 8. Offene Fragen
+## 9. Offene Fragen
 
 | # | Frage | Wer |
 |---|---|---|
-| 1 | Gibt Nayax API-Zugang für das Konto? Welche Endpunkte (Verkäufe, Product Map, Bestand)? | Betreiber ↔ Nayax |
-| 2 | Kommt die Fachnummer pro Verkauf bei Nayax an? | Betreiber ↔ Nayax / Vending Concepts |
-| 3 | Welches System ist bei der Fachbelegung führend: Shopify oder Nayax Product Map? | Team |
-| 4 | Werden Barzahlungen akzeptiert? Wenn ja: Wie werden sie erfasst? | Betreiber |
-| 5 | Nur Sealed-Ware oder auch Einzelkarten? | Betreiber |
-| 6 | Domain, Branding, Logo | Betreiber |
-| 7 | Versand: Anbieter, Kosten, Abholung möglich? | Betreiber |
+| 1 | Gibt Nayax API-Zugang für das Konto? Welche Endpunkte (Fachbelegung, Bestand, Verkäufe)? | Betreiber ↔ Nayax |
+| 2 | Liefert Nayax den Bestand pro Fach, oder nur Verkäufe? | Betreiber ↔ Nayax |
+| 3 | Können in Nayax Produktbilder hinterlegt werden? | Betreiber ↔ Nayax |
+| 4 | Wie wird das Befüllen in Nayax erfasst? | Betreiber |
+| 5 | Domain, Branding, Logo | Betreiber |
+| 6 | Echte Standorte und Öffnungszeiten | Betreiber |
 
-## 9. Risiken
+## 10. Risiken
 
 | Risiko | Auswirkung | Gegenmaßnahme |
 |---|---|---|
-| Kein Nayax-API-Zugang | Bestand am Automaten nur manuell | Fallback „ungefährer Bestand“, Abgleich beim Befüllen |
-| Bestand weicht ab (Bar, Fehlausgabe) | Falsche Anzeige | Zeit des letzten Syncs anzeigen, regelmäßig abgleichen |
-| Shopify-API-Limits bei vielen Automaten | Sync verzögert | Bulk-Mutations, Sync gestaffelt |
-| Headless-Mehraufwand ggü. Theme | Mehr Entwicklungszeit | Fertige Commerce-Bausteine nutzen (`@shopify/hydrogen-react`) |
+| Kein Nayax-API-Zugang | Kein automatischer Bestand | Testdaten-Quelle durch eine einfache Pflege-Quelle ersetzen, z. B. eine Datei im Repo |
+| Nayax liefert nur Verkäufe | Bestand muss selbst berechnet werden | SQLite + Cron, Abgleich beim Befüllen |
+| Bestand weicht ab (Fehlausgabe, Barzahlung) | Falsche Anzeige | „Stand“ anzeigen, Betreiber gleicht beim Befüllen ab |
+| Nayax-API langsam oder down | Seite lädt langsam | Cache mit 5 Min. Lebensdauer, Ausfall zeigt letzten Stand |
+| Server-Pflege | Sicherheitslücken | `unattended-upgrades`, Firewall nur 22/80/443 |

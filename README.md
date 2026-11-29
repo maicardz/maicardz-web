@@ -1,6 +1,7 @@
 # Maicardz
 
-Website für TCG-Verkaufsautomaten und Online-Shop: Headless-Shopify mit Next.js. Der Bestand der Automaten kommt über Nayax.
+Website für TCG-Verkaufsautomaten: Standorte auf der Karte, Öffnungszeiten und was gerade in welchem Automaten ist.
+Fachbelegung, Preise und Bestand kommen aus Nayax.
 
 Plan, Architektur und Meilensteine: [docs/PROJEKTPLAN.md](docs/PROJEKTPLAN.md)
 
@@ -8,14 +9,19 @@ Plan, Architektur und Meilensteine: [docs/PROJEKTPLAN.md](docs/PROJEKTPLAN.md)
 
 ```bash
 pnpm install
-cp .env.example .env.local   # Werte eintragen
+cp .env.example .env.local   # ohne Nayax-Zugang leer lassen, dann laufen Testdaten
 pnpm dev                     # http://localhost:3000
 ```
 
+## Daten pflegen
+
+- Automaten (Standort, Öffnungszeiten, Nayax-ID): [src/content/machines.ts](src/content/machines.ts)
+- Produktinfos (Bild, Beschreibung, TCG) je Nayax-Produktcode: [src/content/products.ts](src/content/products.ts),
+  Bilder unter `public/products/`
+
 ## Stack
 
-- Next.js (App Router), TypeScript, Tailwind CSS
-- Shopify Storefront API + Admin API
-- Nayax Lynx API (Bestandsabgleich der Automaten)
+- Next.js (App Router, Cache Components), TypeScript, Tailwind CSS, shadcn/ui
+- Nayax Lynx API (Fachbelegung, Preise, Bestand)
 - Leaflet + OpenStreetMap (Karte)
-- Hosting: Render (Web Service, Region Frankfurt)
+- Hosting: Docker auf Hetzner, Caddy für HTTPS, Deploy per GitHub Actions ([deploy/README.md](deploy/README.md))
