@@ -1,8 +1,0 @@
-# HTTPS-Zertifikat holt Caddy automatisch (Let's Encrypt), sobald DNS auf den Server zeigt.
-{$DOMAIN}, www.{$DOMAIN} {
-	@www host www.{$DOMAIN}
-	redir @www https://{$DOMAIN}{uri} permanent
-
-	encode zstd gzip
-	reverse_proxy web:3000
-}

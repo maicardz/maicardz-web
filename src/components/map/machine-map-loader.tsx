@@ -15,7 +15,7 @@ const MachineMap = dynamic(() => import("@/components/map/machine-map"), {
 export function MachineMapLoader({ markers, className }: { markers: MapMarker[]; className?: string }) {
   return (
     // `isolate` hält die z-Indizes von Leaflet unter dem Sticky-Header.
-    <div className={cn("isolate overflow-hidden rounded-xl border", className)}>
+    <div className={cn("isolate overflow-hidden rounded-2xl border bg-muted", className)}>
       <MachineMap markers={markers} />
     </div>
   );

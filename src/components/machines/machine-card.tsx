@@ -1,28 +1,48 @@
 import Link from "next/link";
-import { ChevronRightIcon, MapPinIcon } from "lucide-react";
+import { ArrowUpRightIcon, ClockIcon, MapPinIcon } from "lucide-react";
 
 import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Machine } from "@/lib/machines/types";
 
-export function MachineCard({ machine }: { machine: Machine }) {
+export function MachineCard({ machine, index }: { machine: Machine; index?: number }) {
   return (
-    <Link href={`/automaten/${machine.slug}`} className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-      <Card className="h-full transition-colors group-hover:bg-muted/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            {machine.name}
-            <MachineStatusBadge status={machine.status} />
-          </CardTitle>
-          <CardDescription className="flex items-start gap-1.5">
-            <MapPinIcon className="mt-0.5 size-4 shrink-0" />
+    <Link
+      href={`/automaten/${machine.slug}`}
+      className="group relative flex h-full flex-col gap-5 overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-300 outline-none hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl hover:shadow-brand/10 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <div className="flex items-start justify-between gap-4">
+        <MachineStatusBadge status={machine.status} />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 group-hover:border-brand group-hover:bg-brand group-hover:text-brand-foreground">
+          <ArrowUpRightIcon className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+        </span>
+      </div>
+      <div className="flex flex-col gap-1">
+        {index !== undefined ? (
+          <span className="font-mono text-xs text-muted-foreground">Automat {String(index + 1).padStart(2, "0")}</span>
+        ) : null}
+        <h3 className="text-2xl font-bold tracking-tight">{machine.name}</h3>
+      </div>
+      <dl className="mt-auto flex flex-col gap-1.5 text-sm text-muted-foreground">
+        <div>
+          <dt className="sr-only">Adresse</dt>
+          <dd className="flex items-start gap-2">
+            <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
             {machine.address.street}, {machine.address.postalCode} {machine.address.city}
-          </CardDescription>
-          <CardAction>
-            <ChevronRightIcon className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-          </CardAction>
-        </CardHeader>
-      </Card>
+          </dd>
+        </div>
+        <div>
+          <dt className="sr-only">Öffnungszeiten</dt>
+          <dd className="flex items-start gap-2">
+            <ClockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {machine.openingHours.map((entry) => `${entry.days} ${entry.hours}`).join(" · ")}
+          </dd>
+        </div>
+      </dl>
+      {/* Roter Bogen als Akzent, wie im Logo */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -bottom-16 size-40 rounded-full border-2 border-brand/0 transition-colors duration-500 group-hover:border-brand/30"
+      />
     </Link>
   );
 }

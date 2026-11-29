@@ -1,12 +1,14 @@
 # Projektplan Maicardz
 
-Stand: 29.11.2026
+Stand: 29.11.2026 (Hosting auf Netlify, erster Automat: Globus Losheim)
 
 ## 1. Ziel
 
 Eine Website für TCG-Verkaufsautomaten (Pokémon, One Piece, Yu-Gi-Oh!, Lorcana, …). Pro Automat gibt es eine Seite mit Standort (Karte), Öffnungszeiten und den Produkten, die gerade im Automaten sind. Man kann darin suchen und jedes Produkt im Detail ansehen. Weitere Automaten kommen später dazu.
 
 Die Seite soll schnell und günstig online gehen. Der Bestand kommt automatisch aus Nayax, niemand pflegt ihn von Hand.
+
+Erster Automat: **Globus Losheim**, Haagstraße 60, 66679 Losheim am See.
 
 ## 2. Scope
 
@@ -16,6 +18,7 @@ Die Seite soll schnell und günstig online gehen. Der Bestand kommt automatisch 
 - Produktdetailseite pro Automat
 - Fachbelegung, Preise und Bestand automatisch aus Nayax
 - Impressum, Datenschutz, cookielose Analytics, SEO
+- Hinweis „Online-Shop kommt bald“ (`/shop`)
 
 **Out of Scope (v1)**
 - Online-Shop und Online-Zahlung. Entscheidung 28.11.2026: Shopify (ca. 36 €/Monat) lohnt sich zum Start nicht. Ein früher Shopify-Client liegt in der Git-Historie (Commit `79aae86`), falls der Shop später kommt.
@@ -49,8 +52,8 @@ Repo (src/content)
 | Daten | Nayax Lynx API + Dateien im Repo | Nayax ist schon im Automaten verbaut, keine doppelte Pflege |
 | Karte | Leaflet + OpenStreetMap-Tiles | Kein Google-Consent nötig (DSGVO) |
 | Analytics | Plausible oder Umami (cookielos) | Kein Consent-Banner nötig |
-| Hosting | Docker auf Hetzner Cloud (ca. 5 €/Monat), Caddy für HTTPS | Günstig, Server in Deutschland. Details in Abschnitt 5 |
-| Deploy | GitHub Actions → GitHub Container Registry → SSH `docker compose up` | Push auf `main` geht automatisch live |
+| Hosting | Netlify | Deploy bei jedem Push auf `main`, kein Server zu pflegen. Details in Abschnitt 5 |
+| CI | GitHub Actions: Lint und Typecheck | Fehler fallen vor dem Merge auf |
 
 ### Datenmodell
 
@@ -69,7 +72,8 @@ Siehe `src/lib/machines/types.ts`.
 | `/automaten` | Karte + Liste aller Automaten | statisch |
 | `/automaten/[slug]` | Standort, Karte, Öffnungszeiten, Produkte mit Suche | Partial Prerender, Bestand alle 5 Min. neu |
 | `/automaten/[slug]/[produkt]` | Produktdetail: Bild, Preis, Bestand, Fach, Standort | Partial Prerender |
-| `/api/health` | Health-Check für Docker | dynamisch |
+| `/shop` | „Online-Shop kommt bald“ | statisch |
+| `/api/health` | Health-Check | dynamisch |
 | `/impressum`, `/datenschutz` | Rechtstexte | statisch |
 
 ## 4. Bestand aus Nayax
@@ -83,12 +87,10 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 
 ## 5. Hosting
 
-- **Server:** Hetzner Cloud, kleinster Typ, Ubuntu, Standort Deutschland. Ca. 4–5 €/Monat.
-- **Container:** `web` (Next.js `output: "standalone"`, Image ca. 300 MB) und `caddy` (HTTPS per Let's Encrypt, Weiterleitung `www` → ohne `www`). Siehe `deploy/`.
-- **Deploy:** Push auf `main` → Lint und Typecheck → Image bauen und nach `ghcr.io` pushen → per SSH `docker compose pull && up -d`. Jedes Image ist zusätzlich mit dem Commit-SHA getaggt, damit ist ein Rollback möglich.
-- **Cache:** Der Next-Cache liegt im Container und ist nach jedem Deploy leer. Bei einer Instanz ist das unkritisch.
-- **Backups:** Auf dem Server liegen keine Daten außer `.env`.
-- Einrichtung Schritt für Schritt: [deploy/README.md](../deploy/README.md)
+- **Netlify**, verbunden mit `maicardz/maicardz-web`. Jeder Push auf `main` geht live, Pull Requests bekommen eine Vorschau.
+- Umgebungsvariablen (`NAYAX_*`, `NEXT_PUBLIC_SITE_URL`) in den Netlify-Einstellungen pflegen.
+- **Cache:** `use cache` läuft auf Netlify in den Serverless-Funktionen. Der Bestand ist dadurch höchstens wenige Minuten alt.
+- Bis 29.11.2026 war ein Docker-Setup für Hetzner geplant (Commit `28bf4cc`). Es wurde zugunsten von Netlify entfernt.
 
 ## 6. SEO
 
@@ -102,7 +104,7 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 - Analytics cookielos (Plausible oder Umami), kein Consent-Banner
 - Karte: OSM-Tiles. Den Tile-Server in der Datenschutzerklärung nennen oder Tiles später über einen eigenen Proxy laden
 - „Route planen“ ist ein normaler Link zu Google Maps, nichts ist eingebettet
-- Hosting bei Hetzner in der Datenschutzerklärung nennen
+- Hosting bei Netlify (USA) in der Datenschutzerklärung nennen, Auftragsverarbeitungsvertrag mit Netlify abschließen
 
 ## 8. Meilensteine
 
@@ -110,13 +112,15 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 - [x] Layout, Navigation, shadcn/ui
 - [x] Datenmodell, Testdaten, austauschbare Datenquelle
 - [x] `/automaten` mit Karte, Automatenseite mit Suche und Filter, Produktdetail
-- [x] Dockerfile, Compose mit Caddy, Deploy-Workflow, Health-Check
+- [x] Hosting auf Netlify, CI mit Lint und Typecheck
 
 ### M2: Online gehen
-- [ ] Echte Automaten-Stammdaten in `src/content/machines.ts`
-- [ ] Domain, Hetzner-Server, GitHub-Secrets ([deploy/README.md](../deploy/README.md))
+- [x] Erster Automat: Globus Losheim
+- [x] Logo und Farben (Rot #b10d0f), Dark Mode nach Systemeinstellung
+- [x] Netlify
+- [ ] Lagehinweis im Globus (wo steht der Automat genau?)
+- [ ] Eigene Domain
 - [ ] Impressum und Datenschutz
-- [ ] Logo, Farben
 
 ### M3: Nayax-Anbindung
 - [ ] API-Zugang (Lynx API) und Doku
@@ -146,8 +150,8 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 | 2 | Liefert Nayax den Bestand pro Fach, oder nur Verkäufe? | Betreiber ↔ Nayax |
 | 3 | Können in Nayax Produktbilder hinterlegt werden? | Betreiber ↔ Nayax |
 | 4 | Wie wird das Befüllen in Nayax erfasst? | Betreiber |
-| 5 | Domain, Branding, Logo | Betreiber |
-| 6 | Echte Standorte und Öffnungszeiten | Betreiber |
+| 5 | Domain | Betreiber |
+| 6 | Wo genau im Globus Losheim steht der Automat? | Betreiber |
 
 ## 10. Risiken
 
@@ -157,4 +161,3 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 | Nayax liefert nur Verkäufe | Bestand muss selbst berechnet werden | SQLite + Cron, Abgleich beim Befüllen |
 | Bestand weicht ab (Fehlausgabe, Barzahlung) | Falsche Anzeige | „Stand“ anzeigen, Betreiber gleicht beim Befüllen ab |
 | Nayax-API langsam oder down | Seite lädt langsam | Cache mit 5 Min. Lebensdauer, Ausfall zeigt letzten Stand |
-| Server-Pflege | Sicherheitslücken | `unattended-upgrades`, Firewall nur 22/80/443 |

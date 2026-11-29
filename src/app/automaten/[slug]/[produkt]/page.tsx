@@ -5,9 +5,12 @@ import { Suspense } from "react";
 import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon } from "lucide-react";
 
 import { OpeningHours } from "@/components/machines/opening-hours";
+import { TiltCard } from "@/components/motion/tilt-card";
 import { ProductImage } from "@/components/products/product-image";
+import { SampleDataNotice } from "@/components/products/sample-data-notice";
 import { StockBadge } from "@/components/products/stock-badge";
 import { Badge } from "@/components/ui/badge";
+import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,10 +70,11 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
   if (!machine) notFound();
   const result = await getMachineProduct(machine, produkt);
   if (!result) notFound();
-  const { product, updatedAt } = result;
+  const { product, updatedAt, isSample } = result;
 
   return (
     <>
+      {isSample ? <SampleDataNotice /> : null}
       <Button
         variant="ghost"
         size="sm"
@@ -82,35 +86,60 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
         Zurück zu {machine.name}
       </Button>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <ProductImage
-          src={product.image}
-          alt={product.name}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          priority
-          className="rounded-xl border"
-        />
+      <FadeIn className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_1fr] md:items-start">
+        <TiltCard className="mx-auto w-full max-w-sm rounded-3xl md:sticky md:top-24" max={8}>
+          <div className="flex aspect-63/88 flex-col gap-3 rounded-3xl border bg-card p-3 shadow-xl shadow-brand/5">
+            <div className="flex items-baseline justify-between px-2 pt-1">
+              <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+                {gameLabels[product.game]}
+              </span>
+              <span className="font-mono text-xs text-muted-foreground">{categoryLabels[product.category]}</span>
+            </div>
+            <div className="relative flex-1 overflow-hidden rounded-2xl border bg-paper">
+              <ProductImage
+                src={product.image}
+                alt={product.name}
+                sizes="(min-width: 768px) 40vw, 90vw"
+                priority
+                className="aspect-auto size-full bg-transparent"
+              />
+            </div>
+            <div className="px-2 pb-1 font-heading text-lg leading-tight font-bold">{product.name}</div>
+          </div>
+        </TiltCard>
 
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4">
             <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary">{gameLabels[product.game]}</Badge>
-              <Badge variant="outline">{categoryLabels[product.category]}</Badge>
+              <Badge variant="secondary" className="rounded-full font-mono text-[0.6875rem] uppercase">
+                {gameLabels[product.game]}
+              </Badge>
+              <Badge variant="outline" className="rounded-full font-mono text-[0.6875rem] uppercase">
+                {categoryLabels[product.category]}
+              </Badge>
             </div>
-            <h1 className="font-heading text-3xl font-bold tracking-tight">{product.name}</h1>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-2xl font-semibold">{formatPrice(product.priceCents)}</span>
-              <StockBadge stock={product.stock} />
+            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{product.name}</h1>
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="font-heading text-4xl font-bold text-brand">{formatPrice(product.priceCents)}</span>
+              <StockBadge stock={product.stock} className="text-sm" />
             </div>
-            <p className="text-sm text-muted-foreground">
-              {product.slots.length === 1 ? "Fach" : "Fächer"} {product.slots.join(", ")} · Stand:{" "}
-              {formatDateTime(updatedAt)}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">{product.slots.length === 1 ? "Fach" : "Fächer"}</span>
+              {product.slots.map((slot) => (
+                <span
+                  key={slot}
+                  className="rounded-md border-2 border-foreground px-2 py-0.5 font-mono text-sm font-bold"
+                >
+                  {slot}
+                </span>
+              ))}
+            </div>
+            <p className="font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p>
           </div>
 
           {product.description ? <p className="leading-relaxed">{product.description}</p> : null}
 
-          <Card>
+          <Card className="rounded-2xl">
             <CardHeader>
               <CardTitle>Erhältlich im {machine.name}</CardTitle>
             </CardHeader>
@@ -127,8 +156,7 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
                 Bezahlt wird direkt am Automaten. Eine Reservierung ist nicht möglich.
               </p>
               <Button
-                variant="outline"
-                className="w-fit"
+                className="w-fit rounded-full"
                 nativeButton={false}
                 render={<a href={directionsUrl(machine)} target="_blank" rel="noopener noreferrer" />}
               >
@@ -138,7 +166,7 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </FadeIn>
     </>
   );
 }

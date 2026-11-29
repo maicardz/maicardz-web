@@ -1,4 +1,4 @@
-# Maicardz
+# maicardz
 
 Website für TCG-Verkaufsautomaten: Standorte auf der Karte, Öffnungszeiten und was gerade in welchem Automaten ist.
 Fachbelegung, Preise und Bestand kommen aus Nayax.
@@ -24,4 +24,4 @@ pnpm dev                     # http://localhost:3000
 - Next.js (App Router, Cache Components), TypeScript, Tailwind CSS, shadcn/ui
 - Nayax Lynx API (Fachbelegung, Preise, Bestand)
 - Leaflet + OpenStreetMap (Karte)
-- Hosting: Docker auf Hetzner, Caddy für HTTPS, Deploy per GitHub Actions ([deploy/README.md](deploy/README.md))
+- Hosting: Netlify, Deploy bei jedem Push auf `main`
