@@ -8,7 +8,7 @@ import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { MachineMapLoader } from "@/components/map/machine-map-loader";
 import { ProductBrowser } from "@/components/products/product-browser";
-import { SampleDataNotice } from "@/components/products/sample-data-notice";
+import { InventoryUnavailableNotice, SampleDataNotice } from "@/components/products/sample-data-notice";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -123,7 +123,9 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
 }
 
 async function MachineInventory({ machine }: { machine: Machine }) {
-  const { updatedAt, isSample, products } = await getMachineProducts(machine);
+  const { updatedAt, isSample, unavailable, products } = await getMachineProducts(machine);
+
+  if (unavailable) return <InventoryUnavailableNotice />;
 
   return (
     <>

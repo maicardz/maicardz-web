@@ -124,8 +124,17 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 
 ### M3: Nayax-Anbindung
 - [ ] API-Zugang (Lynx API) und Doku
-- [ ] Nayax-Quelle für `InventorySource`
+- [x] Nayax-Quelle für `InventorySource` (`src/lib/inventory/nayax-source.ts`, ungetestet gegen echte API)
 - [ ] Produktcodes, Bilder und Texte in `src/content/products.ts`
+
+**Anbinden, sobald das Konto da ist:**
+1. Token erzeugen: Nayax Core → Account Settings → Security and Login → User Tokens → „Lynx Token“. Für Produktion ggf. Freischaltung beim Nayax-Support anfragen.
+2. `NAYAX_API_TOKEN=…` in `.env.local` eintragen.
+3. `pnpm nayax machines` → MachineID des Automaten in `src/content/machines.ts` bei `nayaxMachineId` eintragen.
+4. `pnpm nayax products <MachineID>` → prüfen: Preise als 6.5 (`NAYAX_PRICE_UNIT=euro`) oder 650 (`cent`)? Ist `ProductName`/`OnHandStock` in der Pickliste gefüllt?
+5. NayaxProductIDs als Schlüssel in `src/content/products.ts` eintragen, Bilder unter `public/products/`.
+6. `pnpm dev` und die Automatenseite prüfen (der „Vorschau“-Hinweis verschwindet).
+7. `NAYAX_API_TOKEN` (und ggf. `NAYAX_PRICE_UNIT`) in Netlify unter Environment variables setzen, neu deployen.
 - [ ] Falls nötig: SQLite und Cron für den Bestand
 - [ ] Monitoring: Hinweis bei fehlgeschlagenem Abruf
 
