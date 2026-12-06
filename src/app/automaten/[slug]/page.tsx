@@ -8,7 +8,7 @@ import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { MachineMapLoader } from "@/components/map/machine-map-loader";
 import { ProductBrowser } from "@/components/products/product-browser";
-import { InventoryUnavailableNotice, SampleDataNotice } from "@/components/products/sample-data-notice";
+import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/automaten/[slug]"
   if (!machine) return {};
   return {
     title: machine.name,
-    description: `${machine.name} in ${machine.address.city}: Standort, Öffnungszeiten und aktueller Bestand an Booster, Displays und mehr.`,
+    description: `${machine.name} in ${machine.address.city}: Standort, Öffnungszeiten und Sortiment an Boostern, Specials und Zubehör.`,
   };
 }
 
@@ -123,20 +123,20 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
 }
 
 async function MachineInventory({ machine }: { machine: Machine }) {
-  const { updatedAt, isSample, unavailable, products } = await getMachineProducts(machine);
+  const { updatedAt, live, unavailable, products } = await getMachineProducts(machine);
 
   if (unavailable) return <InventoryUnavailableNotice />;
 
   return (
     <>
-      {isSample ? <SampleDataNotice /> : null}
+      {live ? null : <AssortmentNotice />}
       {machine.status === "wartung" ? (
         <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           <WrenchIcon className="size-4 shrink-0" />
           Der Automat wird gerade gewartet. Kauf ist eventuell nicht möglich.
         </p>
       ) : null}
-      <p className="-mt-2 font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p>
+      {live ? <p className="-mt-2 font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p> : null}
       <ProductBrowser machineSlug={machine.slug} products={products} />
     </>
   );
@@ -160,7 +160,7 @@ function ProductGridSkeleton() {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: 8 }, (_, index) => (
-        <Skeleton key={index} className="aspect-3/4 rounded-xl" />
+        <Skeleton key={index} className="aspect-4/5 rounded-2xl" />
       ))}
     </div>
   );

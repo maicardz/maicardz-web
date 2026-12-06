@@ -15,13 +15,16 @@ export function getMachine(slug: string): Machine | undefined {
 
 export type MachineProducts = {
   updatedAt: string;
-  isSample: boolean;
+  /** Echter Bestand aus Nayax. Sonst nur das Sortiment, ohne Preise und Stückzahlen. */
+  live: boolean;
   /** Bestand konnte nicht abgerufen werden (z. B. Nayax nicht erreichbar) und es gibt keinen Stand im Cache. */
   unavailable?: boolean;
   products: MachineProduct[];
 };
 
-/** Produkte eines Automaten: verfügbare zuerst, dann alphabetisch. */
+const catalogOrder = new Map(Object.keys(catalog).map((code, index) => [code, index]));
+
+/** Produkte eines Automaten: verfügbare zuerst, dann in der Reihenfolge aus products.ts, Unbekanntes alphabetisch. */
 export async function getMachineProducts(machine: Machine): Promise<MachineProducts> {
   let inventory: Inventory;
   try {
@@ -29,12 +32,14 @@ export async function getMachineProducts(machine: Machine): Promise<MachineProdu
   } catch (error) {
     // Seite und Build sollen nicht abbrechen, wenn Nayax ausfällt. Fehler landet im Netlify-Log.
     console.error(`Bestand für ${machine.slug} nicht abrufbar:`, error);
-    return { updatedAt: new Date().toISOString(), isSample: false, unavailable: true, products: [] };
+    return { updatedAt: new Date().toISOString(), live: false, unavailable: true, products: [] };
   }
+  const order = (product: MachineProduct) => catalogOrder.get(product.code) ?? Number.MAX_SAFE_INTEGER;
+  const soldOut = (product: MachineProduct) => Number(product.stock !== undefined && product.stock <= 0);
   const products = groupByProduct(inventory).sort(
-    (a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "de"),
+    (a, b) => soldOut(a) - soldOut(b) || order(a) - order(b) || a.name.localeCompare(b.name, "de"),
   );
-  return { updatedAt: inventory.updatedAt, isSample: inventory.isSample ?? false, products };
+  return { updatedAt: inventory.updatedAt, live: inventory.live, products };
 }
 
 export async function getMachineProduct(machine: Machine, productSlug: string) {
@@ -51,9 +56,11 @@ function groupByProduct(inventory: Inventory): MachineProduct[] {
   for (const slot of inventory.slots) {
     const existing = byCode.get(slot.productCode);
     if (existing) {
-      existing.stock += slot.stock;
-      existing.priceCents = Math.min(existing.priceCents, slot.priceCents);
-      existing.slots.push(slot.slot);
+      if (slot.stock !== undefined) existing.stock = (existing.stock ?? 0) + slot.stock;
+      if (slot.priceCents !== undefined) {
+        existing.priceCents = Math.min(existing.priceCents ?? slot.priceCents, slot.priceCents);
+      }
+      if (slot.slot) existing.slots.push(slot.slot);
       continue;
     }
 
@@ -68,7 +75,7 @@ function groupByProduct(inventory: Inventory): MachineProduct[] {
       code: slot.productCode,
       priceCents: slot.priceCents,
       stock: slot.stock,
-      slots: [slot.slot],
+      slots: slot.slot ? [slot.slot] : [],
     });
   }
 

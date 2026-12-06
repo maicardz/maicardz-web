@@ -125,7 +125,7 @@ export function createNayaxSource(config: NayaxConfig): InventorySource {
         });
       }
 
-      return { updatedAt: new Date().toISOString(), slots };
+      return { updatedAt: new Date().toISOString(), slots, live: true };
     },
   };
 }

@@ -1,24 +1,35 @@
 export const gameLabels = {
   pokemon: "Pokémon",
   "one-piece": "One Piece",
-  yugioh: "Yu-Gi-Oh!",
-  lorcana: "Lorcana",
   magic: "Magic",
+  "dragon-ball": "Dragon Ball",
+  lorcana: "Lorcana",
+  riftbound: "Riftbound",
+  yugioh: "Yu-Gi-Oh!",
+  cyberpunk: "Cyberpunk",
+  fussball: "Fußball",
   sonstiges: "Sonstiges",
 } as const;
 
 export type Game = keyof typeof gameLabels;
 
+/** Reihenfolge = Reihenfolge der Abschnitte im Automaten-Bestand. */
 export const categoryLabels = {
   booster: "Booster",
-  display: "Display",
-  etb: "Elite-Trainer-Box",
-  "starter-deck": "Starter-Deck",
+  special: "Specials",
   zubehoer: "Zubehör",
   sonstiges: "Sonstiges",
 } as const;
 
 export type ProductCategory = keyof typeof categoryLabels;
+
+export const languageLabels = {
+  de: "Deutsch",
+  en: "Englisch",
+  jp: "Japanisch",
+} as const;
+
+export type Language = keyof typeof languageLabels;
 
 export type MachineStatus = "aktiv" | "wartung" | "geplant";
 
@@ -42,32 +53,34 @@ export type CatalogEntry = {
   name: string;
   game: Game;
   category: ProductCategory;
-  description?: string;
-  /** Pfad unter /public, z. B. "/products/pokemon-booster.webp". */
+  language?: Language;
+  /** Eckdaten als Aufzählung, z. B. „Inhalt: 10 zufällige Sammelkarten“. */
+  details?: string[];
+  /** Pfad unter /public, z. B. "/products/pokemon-booster.png". */
   image?: string;
 };
 
-/** Ein Fach (Spirale), wie es die Datenquelle (Nayax) liefert. */
+/** Ein Fach (Spirale), wie es die Datenquelle liefert. Ohne Nayax sind Fach, Preis und Bestand unbekannt. */
 export type InventorySlot = {
-  slot: string;
+  slot?: string;
   productCode: string;
   productName: string;
-  priceCents: number;
-  stock: number;
+  priceCents?: number;
+  stock?: number;
 };
 
 export type Inventory = {
   /** ISO-Zeitstempel des Abrufs. */
   updatedAt: string;
   slots: InventorySlot[];
-  /** Beispieldaten statt echtem Bestand (Testquelle). Die Seite weist dann darauf hin. */
-  isSample?: boolean;
+  /** Echter Bestand aus Nayax. Sonst nur das Sortiment, ohne Preise und Stückzahlen. */
+  live: boolean;
 };
 
 /** Ein Produkt im Automaten. Mehrere Fächer mit demselben Produkt werden zusammengefasst. */
 export type MachineProduct = CatalogEntry & {
   code: string;
-  priceCents: number;
-  stock: number;
+  priceCents?: number;
+  stock?: number;
   slots: string[];
 };

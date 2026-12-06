@@ -14,7 +14,8 @@ export function ProductImage({ src, alt, sizes, className, priority }: ProductIm
   return (
     <div className={cn("relative aspect-square overflow-hidden bg-muted", className)}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-contain p-4" />
+        // Produktbilder sind fertig gestaltete, quadratische Kacheln und füllen die Fläche.
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
         <div className="flex size-full items-center justify-center text-muted-foreground">
           <PackageIcon className="size-1/4" aria-hidden />

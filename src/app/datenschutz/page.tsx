@@ -30,10 +30,10 @@ export default function Page() {
       <LegalSection title="2. Das Wichtigste in Kürze">
         <ul>
           <li>Diese Website setzt keine Cookies und verwendet kein Tracking und keine Werbung.</li>
-          <li>Es gibt keine Benutzerkonten und keine Formulare, in die du Daten eingibst.</li>
+          <li>Es gibt keine Benutzerkonten. Daten gibst du nur ein, wenn du unser Kontaktformular nutzt.</li>
           <li>
             Personenbezogene Daten fallen nur beim Aufruf der Seite (technisch notwendig), beim Laden der Karte und
-            wenn du uns eine E-Mail schreibst an.
+            wenn du uns über das Kontaktformular oder per E-Mail schreibst an.
           </li>
         </ul>
       </LegalSection>
@@ -99,13 +99,18 @@ export default function Page() {
         </p>
       </LegalSection>
 
-      <LegalSection title="8. Kontakt per E-Mail">
+      <LegalSection title="8. Kontaktformular und E-Mail">
         <p>
-          Wenn du uns eine E-Mail schreibst, verarbeiten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht, um
-          deine Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn deine Anfrage mit einem
+          Wenn du uns über das Kontaktformular oder per E-Mail schreibst, verarbeiten wir deinen Namen (beim Formular),
+          deine E-Mail-Adresse und den Inhalt deiner Nachricht, um deine Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn deine Anfrage mit einem
           Vertrag oder dessen Anbahnung zusammenhängt, sonst Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Beantwortung
           von Anfragen). Wir löschen die Daten, sobald sie nicht mehr erforderlich sind, sofern keine gesetzlichen
           Aufbewahrungspflichten bestehen.
+        </p>
+        <p>
+          Nachrichten aus dem Kontaktformular werden über den Dienst Netlify Forms unseres Hosters Netlify (siehe
+          Abschnitt 3) entgegengenommen, dort gespeichert und an unser E-Mail-Postfach weitergeleitet. Es gelten der
+          dort genannte Vertrag zur Auftragsverarbeitung und die Garantien für die Übermittlung in die USA.
         </p>
         <p>
           Unser E-Mail-Postfach wird von der IONOS SE, Elgendorfer Str. 57, 56410 Montabaur, betrieben. Mit IONOS
