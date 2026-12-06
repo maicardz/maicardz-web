@@ -7,7 +7,7 @@ import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon } from "lucide-rea
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { ProductImage } from "@/components/products/product-image";
-import { InventoryUnavailableNotice, SampleDataNotice } from "@/components/products/sample-data-notice";
+import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { StockBadge } from "@/components/products/stock-badge";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/motion/fade-in";
@@ -23,7 +23,7 @@ import {
   getMachineProducts,
   getMachines,
 } from "@/lib/machines";
-import { categoryLabels, gameLabels } from "@/lib/machines/types";
+import { categoryLabels, gameLabels, languageLabels } from "@/lib/machines/types";
 
 type Props = PageProps<"/automaten/[slug]/[produkt]">;
 
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!machine || !result?.product) return {};
   return {
     title: `${result.product.name} – ${machine.name}`,
-    description: result.product.description ?? `${result.product.name} im ${machine.name}.`,
+    description: [result.product.name, ...(result.product.details ?? [])].join(" · "),
   };
 }
 
@@ -70,12 +70,12 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
   if (!machine) notFound();
   const result = await getMachineProduct(machine, produkt);
   if (!result) notFound();
-  const { product, updatedAt, isSample } = result;
+  const { product, updatedAt, live } = result;
   if (!product) return <InventoryUnavailableNotice />;
 
   return (
     <>
-      {isSample ? <SampleDataNotice /> : null}
+      {live ? null : <AssortmentNotice />}
       <Button
         variant="ghost"
         size="sm"
@@ -89,14 +89,14 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
 
       <FadeIn className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_1fr] md:items-start">
         <TiltCard className="mx-auto w-full max-w-sm rounded-3xl md:sticky md:top-24" max={8}>
-          <div className="flex aspect-63/88 flex-col gap-3 rounded-3xl border bg-card p-3 shadow-xl shadow-brand/5">
+          <div className="flex flex-col gap-3 rounded-3xl border bg-card p-3 shadow-xl shadow-brand/5">
             <div className="flex items-baseline justify-between px-2 pt-1">
               <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
                 {gameLabels[product.game]}
               </span>
               <span className="font-mono text-xs text-muted-foreground">{categoryLabels[product.category]}</span>
             </div>
-            <div className="relative flex-1 overflow-hidden rounded-2xl border bg-paper">
+            <div className="relative aspect-square overflow-hidden rounded-2xl border bg-paper">
               <ProductImage
                 src={product.image}
                 alt={product.name}
@@ -118,27 +118,47 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
               <Badge variant="outline" className="rounded-full font-mono text-[0.6875rem] uppercase">
                 {categoryLabels[product.category]}
               </Badge>
+              {product.language ? (
+                <Badge variant="outline" className="rounded-full font-mono text-[0.6875rem] uppercase">
+                  {languageLabels[product.language]}
+                </Badge>
+              ) : null}
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{product.name}</h1>
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="font-heading text-4xl font-bold text-brand">{formatPrice(product.priceCents)}</span>
-              <StockBadge stock={product.stock} className="text-sm" />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-muted-foreground">{product.slots.length === 1 ? "Fach" : "Fächer"}</span>
-              {product.slots.map((slot) => (
-                <span
-                  key={slot}
-                  className="rounded-md border-2 border-foreground px-2 py-0.5 font-mono text-sm font-bold"
-                >
-                  {slot}
-                </span>
-              ))}
-            </div>
-            <p className="font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p>
+            {product.priceCents !== undefined || product.stock !== undefined ? (
+              <div className="flex flex-wrap items-center gap-4">
+                {product.priceCents !== undefined ? (
+                  <span className="font-heading text-4xl font-bold text-brand">{formatPrice(product.priceCents)}</span>
+                ) : null}
+                {product.stock !== undefined ? <StockBadge stock={product.stock} className="text-sm" /> : null}
+              </div>
+            ) : null}
+            {product.slots.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-muted-foreground">{product.slots.length === 1 ? "Fach" : "Fächer"}</span>
+                {product.slots.map((slot) => (
+                  <span
+                    key={slot}
+                    className="rounded-md border-2 border-foreground px-2 py-0.5 font-mono text-sm font-bold"
+                  >
+                    {slot}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {live ? <p className="font-mono text-xs text-muted-foreground">Stand: {formatDateTime(updatedAt)}</p> : null}
           </div>
 
-          {product.description ? <p className="leading-relaxed">{product.description}</p> : null}
+          {product.details?.length ? (
+            <ul className="flex flex-col gap-2 leading-relaxed">
+              {product.details.map((detail) => (
+                <li key={detail} className="flex gap-3">
+                  <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rotate-45 bg-brand" />
+                  <span>{detail}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
           <Card className="rounded-2xl">
             <CardHeader>

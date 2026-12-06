@@ -1,13 +1,13 @@
 import { InfoIcon, TriangleAlertIcon } from "lucide-react";
 
-/** Hinweis, solange der Bestand aus der Testquelle kommt und nicht aus Nayax. */
-export function SampleDataNotice() {
+/** Hinweis, solange nur das Sortiment angezeigt wird und nicht der echte Bestand aus Nayax. */
+export function AssortmentNotice() {
   return (
     <p className="flex items-start gap-2 rounded-xl border border-brand/30 bg-brand/5 p-3 text-sm">
       <InfoIcon className="mt-0.5 size-4 shrink-0 text-brand" />
       <span>
-        <strong className="font-medium">Vorschau:</strong> Die Produkte hier sind Beispiele. Der echte Bestand wird
-        angezeigt, sobald der Automat angebunden ist.
+        <strong className="font-medium">Unser Sortiment:</strong> Diese Produkte führen wir im Automaten. Preise und
+        aktuellen Bestand siehst du hier, sobald der Automat angebunden ist.
       </span>
     </p>
   );

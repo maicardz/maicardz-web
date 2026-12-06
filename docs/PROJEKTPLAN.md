@@ -40,7 +40,7 @@ Repo (src/content)
 ```
 
 - **Kein eigenes Backend, keine Datenbank.** Next.js liest Nayax in Server Components. `use cache` hält das Ergebnis bis zu 5 Minuten (`cacheLife`). Fällt Nayax aus, bleibt der letzte Stand sichtbar, mit „Stand: …“.
-- **Datenquelle austauschbar:** `src/lib/inventory/source.ts` definiert die Schnittstelle. Bis der API-Zugang steht, liefert `mock-source.ts` Testdaten. Danach kommt eine Nayax-Quelle dazu, die Seiten bleiben gleich.
+- **Datenquelle austauschbar:** `src/lib/inventory/source.ts` definiert die Schnittstelle. Bis der API-Zugang steht, liefert `catalog-source.ts` das Sortiment aus `src/content/products.ts`, ohne Preise und Bestand. Mit Nayax kommen Preise, Bestand und Fächer dazu, die Seiten bleiben gleich.
 - **Suche** läuft im Browser über die Produkte des Automaten. Das sind wenige Dutzend, ein Suchserver ist nicht nötig.
 - Liefert Nayax nur Verkäufe und keinen Bestand, kommt SQLite dazu (Befüllmenge minus Verkäufe, Abgleich per Cron). Das entscheidet sich mit der API-Doku.
 

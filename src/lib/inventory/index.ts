@@ -2,7 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 
-import { mockInventorySource } from "@/lib/inventory/mock-source";
+import { catalogSource } from "@/lib/inventory/catalog-source";
 import { createNayaxSource } from "@/lib/inventory/nayax-source";
 import type { InventorySource } from "@/lib/inventory/source";
 import type { Inventory } from "@/lib/machines/types";
@@ -19,10 +19,10 @@ const nayaxSource: InventorySource | undefined = token
 
 /**
  * Nayax wird genutzt, sobald ein Token gesetzt ist und der Automat eine echte (numerische) MachineID hat.
- * Sonst liefert die Testquelle Beispieldaten, z. B. für "demo-1" oder lokal ohne Token.
+ * Sonst zeigt die Seite das Sortiment aus src/content/products.ts, ohne Preise und Bestand.
  */
 function sourceFor(nayaxMachineId: string): InventorySource {
-  return nayaxSource && /^\d+$/.test(nayaxMachineId) ? nayaxSource : mockInventorySource;
+  return nayaxSource && /^\d+$/.test(nayaxMachineId) ? nayaxSource : catalogSource;
 }
 
 export const inventoryTag = (nayaxMachineId: string) => `inventory:${nayaxMachineId}`;
