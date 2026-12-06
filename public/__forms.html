@@ -1,0 +1,17 @@
+<!doctype html>
+<!--
+  Nur für Netlify Forms: Netlify erkennt Formulare beim Deploy ausschließlich in statischem HTML.
+  Das sichtbare Formular (src/components/contact-form.tsx) schickt seine Daten per POST an diese Datei.
+  Felder hier und dort müssen übereinstimmen. Wird nie angezeigt.
+-->
+<html lang="de">
+  <body>
+    <form name="kontakt" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="kontakt" />
+      <input name="bot-field" />
+      <input name="name" />
+      <input type="email" name="email" />
+      <textarea name="nachricht"></textarea>
+    </form>
+  </body>
+</html>
