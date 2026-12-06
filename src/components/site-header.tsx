@@ -13,7 +13,7 @@ export function SiteHeader() {
           aria-label="maicardz – Startseite"
           className="shrink-0 rounded-md transition-transform outline-none hover:-rotate-2 focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <Wordmark priority className="h-7 sm:h-9" />
+          <Wordmark className="h-7 sm:h-9" />
         </Link>
         <div className="flex items-center sm:gap-1">
           <MainNav />

@@ -1,9 +1,9 @@
 import type { CatalogEntry } from "@/lib/machines/types";
 
 // Ergänzt die Produkte aus Nayax um Bild, Beschreibung und TCG.
-// Schlüssel ist der Produktcode aus Nayax. Produkte ohne Eintrag erscheinen trotzdem,
-// dann mit dem Namen aus Nayax und ohne Bild.
-// BEISPIELDATEN: Codes durch die echten Nayax-Produktcodes ersetzen.
+// Schlüssel ist die NayaxProductID (als Text, z. B. "1234567"). Produkte ohne Eintrag erscheinen trotzdem,
+// dann mit dem Namen aus Nayax und ohne Bild. IDs auflisten: `pnpm nayax products <MachineID>`.
+// BEISPIELDATEN: Schlüssel P001 … durch die echten NayaxProductIDs ersetzen.
 export const catalog: Record<string, CatalogEntry> = {
   P001: {
     slug: "pokemon-booster",

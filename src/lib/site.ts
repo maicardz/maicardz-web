@@ -7,6 +7,7 @@ export const siteConfig = {
     { title: "Automaten", href: "/automaten", soon: false },
     { title: "Shop", href: "/shop", soon: true },
   ],
+  email: "info@maicardz.de",
   instagram: { handle: "maicardz_tcg", url: "https://www.instagram.com/maicardz_tcg/" },
   legalNav: [
     { title: "Impressum", href: "/impressum" },

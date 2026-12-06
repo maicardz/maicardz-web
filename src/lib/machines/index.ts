@@ -16,12 +16,21 @@ export function getMachine(slug: string): Machine | undefined {
 export type MachineProducts = {
   updatedAt: string;
   isSample: boolean;
+  /** Bestand konnte nicht abgerufen werden (z. B. Nayax nicht erreichbar) und es gibt keinen Stand im Cache. */
+  unavailable?: boolean;
   products: MachineProduct[];
 };
 
 /** Produkte eines Automaten: verfügbare zuerst, dann alphabetisch. */
 export async function getMachineProducts(machine: Machine): Promise<MachineProducts> {
-  const inventory = await getInventory(machine.nayaxMachineId);
+  let inventory: Inventory;
+  try {
+    inventory = await getInventory(machine.nayaxMachineId);
+  } catch (error) {
+    // Seite und Build sollen nicht abbrechen, wenn Nayax ausfällt. Fehler landet im Netlify-Log.
+    console.error(`Bestand für ${machine.slug} nicht abrufbar:`, error);
+    return { updatedAt: new Date().toISOString(), isSample: false, unavailable: true, products: [] };
+  }
   const products = groupByProduct(inventory).sort(
     (a, b) => Number(b.stock > 0) - Number(a.stock > 0) || a.name.localeCompare(b.name, "de"),
   );
@@ -30,6 +39,8 @@ export async function getMachineProducts(machine: Machine): Promise<MachineProdu
 
 export async function getMachineProduct(machine: Machine, productSlug: string) {
   const { products, ...meta } = await getMachineProducts(machine);
+  // Bestand nicht abrufbar: kein 404, die Seite zeigt stattdessen einen Hinweis.
+  if (meta.unavailable) return { ...meta, product: undefined };
   const product = products.find((entry) => entry.slug === productSlug);
   return product ? { ...meta, product } : undefined;
 }

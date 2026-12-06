@@ -1,10 +1,6 @@
-import Image from "next/image";
 import { cn } from "cn";
 
-import logoDark from "@/assets/brand/logo-dark.png";
-import logoLight from "@/assets/brand/logo-light.png";
-import wordmarkDark from "@/assets/brand/wordmark-dark.png";
-import wordmarkLight from "@/assets/brand/wordmark-light.png";
+import * as paths from "@/components/brand-paths";
 
 /** „maicardz“ als Text: immer klein, das „z“ in Markenrot. */
 export function BrandName({ className }: { className?: string }) {
@@ -15,22 +11,46 @@ export function BrandName({ className }: { className?: string }) {
   );
 }
 
-/** Schriftzug aus dem Logo, je nach Farbschema hell oder dunkel. */
-export function Wordmark({ className, priority }: { className?: string; priority?: boolean }) {
+function Paths({ d, className }: { d: string[]; className: string }) {
+  return (
+    <g className={className}>
+      {d.map((path) => (
+        <path key={path.slice(0, 32)} d={path} />
+      ))}
+    </g>
+  );
+}
+
+/** Schriftzug mit Unterstrich. Farben kommen aus dem Theme, passt also zu Light und Dark. */
+function WordmarkPaths() {
   return (
     <>
-      <Image src={wordmarkLight} alt="maicardz" priority={priority} className={cn("w-auto dark:hidden", className)} />
-      <Image src={wordmarkDark} alt="maicardz" priority={priority} className={cn("hidden w-auto dark:block", className)} />
+      <Paths d={paths.letterShadows} className="fill-foreground/25" />
+      <Paths d={paths.underline} className="fill-foreground" />
+      <Paths d={paths.letters} className="fill-foreground" />
+      <Paths d={paths.z} className="fill-brand" />
     </>
   );
 }
 
-/** Vollständiges Logo mit Karten und Kreis. */
-export function Logo({ className, priority }: { className?: string; priority?: boolean }) {
+/** Schriftzug aus dem Logo. Größe über die Höhe steuern, z. B. `h-9`. */
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <>
-      <Image src={logoLight} alt="maicardz" priority={priority} className={cn("h-auto dark:hidden", className)} />
-      <Image src={logoDark} alt="maicardz" priority={priority} className={cn("hidden h-auto dark:block", className)} />
-    </>
+    <svg viewBox="56 458 968 202" role="img" aria-label="maicardz" className={cn("w-auto", className)}>
+      <WordmarkPaths />
+    </svg>
+  );
+}
+
+/** Vollständiges Logo mit Karten und Kreisbögen. */
+export function Logo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="56 156 968 768" role="img" aria-label="maicardz" className={cn("h-auto", className)}>
+      <Paths d={paths.arcTop} className="fill-brand" />
+      <Paths d={paths.arcBottom} className="fill-foreground/30" />
+      <Paths d={paths.cards} className="fill-foreground" />
+      <Paths d={paths.cardHighlights} className="fill-foreground/35" />
+      <WordmarkPaths />
+    </svg>
   );
 }

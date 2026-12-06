@@ -7,7 +7,7 @@ import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon } from "lucide-rea
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { ProductImage } from "@/components/products/product-image";
-import { SampleDataNotice } from "@/components/products/sample-data-notice";
+import { InventoryUnavailableNotice, SampleDataNotice } from "@/components/products/sample-data-notice";
 import { StockBadge } from "@/components/products/stock-badge";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/motion/fade-in";
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, produkt } = await params;
   const machine = getMachine(slug);
   const result = machine ? await getMachineProduct(machine, produkt) : undefined;
-  if (!machine || !result) return {};
+  if (!machine || !result?.product) return {};
   return {
     title: `${result.product.name} – ${machine.name}`,
     description: result.product.description ?? `${result.product.name} im ${machine.name}.`,
@@ -71,6 +71,7 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
   const result = await getMachineProduct(machine, produkt);
   if (!result) notFound();
   const { product, updatedAt, isSample } = result;
+  if (!product) return <InventoryUnavailableNotice />;
 
   return (
     <>
