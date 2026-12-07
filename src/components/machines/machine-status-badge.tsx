@@ -4,6 +4,7 @@ import type { MachineStatus } from "@/lib/machines/types";
 
 const statusConfig = {
   aktiv: { label: "In Betrieb", dot: "bg-emerald-500", pulse: true },
+  bald: { label: "Coming soon", dot: "bg-amber-500", pulse: false },
   wartung: { label: "Wartung", dot: "bg-brand", pulse: false },
   geplant: { label: "Demnächst", dot: "bg-muted-foreground", pulse: false },
 } as const;

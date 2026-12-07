@@ -31,7 +31,8 @@ export const languageLabels = {
 
 export type Language = keyof typeof languageLabels;
 
-export type MachineStatus = "aktiv" | "wartung" | "geplant";
+/** „bald“: Automat steht noch nicht, Sortiment wird aber schon angezeigt. „geplant“ blendet das Sortiment aus. */
+export type MachineStatus = "aktiv" | "bald" | "wartung" | "geplant";
 
 /** Stammdaten eines Automaten. Pflege in src/content/machines.ts, nicht in Nayax. */
 export type Machine = {
