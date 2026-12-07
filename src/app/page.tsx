@@ -25,7 +25,7 @@ export default function Home() {
       <section className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 pt-10 sm:pt-16 md:grid-cols-[1.1fr_1fr]">
         <FadeIn className="flex flex-col gap-6">
           <span className="w-fit rounded-full border bg-card px-3 py-1 font-mono text-xs tracking-wide text-muted-foreground uppercase">
-            Booster · Displays · Zubehör
+            Booster · Specials · Zubehör
           </span>
           <h1 className="text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
             Trading Cards aus dem <Scribble>Automaten</Scribble>
