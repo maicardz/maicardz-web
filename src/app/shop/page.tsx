@@ -23,7 +23,7 @@ export default function ShopPage() {
           Der Online-Shop wird gerade gemischt.
         </h1>
         <p className="max-w-xl text-lg text-muted-foreground">
-          Bald kannst du Booster, Displays und Zubehör auch online bei <BrandName className="font-semibold" />{" "}
+          Bald kannst du Booster, Specials und Zubehör auch online bei <BrandName className="font-semibold" />{" "}
           bestellen. Bis dahin findest du unsere Produkte in den Automaten.
         </p>
         <Button size="lg" className="h-11 rounded-full px-5 text-base" nativeButton={false} render={<Link href="/automaten" />}>
