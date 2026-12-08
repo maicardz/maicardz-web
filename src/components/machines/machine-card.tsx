@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRightIcon, ClockIcon, MapPinIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, ClockIcon, LayersIcon, MapPinIcon } from "lucide-react";
 
 import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import type { Machine } from "@/lib/machines/types";
@@ -38,6 +38,16 @@ export function MachineCard({ machine, index }: { machine: Machine; index?: numb
           </dd>
         </div>
       </dl>
+      {machine.status === "geplant" ? null : (
+        <span className="flex items-center gap-2 border-t pt-4 text-sm font-semibold text-brand">
+          <LayersIcon className="size-4" aria-hidden />
+          Sortiment ansehen
+          <ArrowRightIcon
+            className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+            aria-hidden
+          />
+        </span>
+      )}
       {/* Roter Bogen als Akzent, wie im Logo */}
       <span
         aria-hidden

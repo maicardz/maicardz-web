@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 
-import { Wordmark } from "@/components/brand";
+import { Logo } from "@/components/brand";
 
 const cards = [
   { rotate: -16, x: -88, y: 18, delay: 0.15, float: 0 },
@@ -92,9 +92,9 @@ function CardBack() {
       <div className="absolute inset-2 rounded-xl border border-brand/70" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(1_0_0/0.12),transparent_60%)]" />
       <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,oklch(1_0_0/0.03)_0_2px,transparent_2px_10px)]" />
-      {/* Kartenrückseite ist immer dunkel, daher Wordmark fest im Dark-Theme */}
+      {/* Kartenrückseite ist immer dunkel, daher Logo fest im Dark-Theme */}
       <div className="dark relative w-4/5">
-        <Wordmark className="h-auto w-full" />
+        <Logo className="w-full" />
       </div>
     </div>
   );

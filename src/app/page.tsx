@@ -1,14 +1,22 @@
 import Link from "next/link";
-import { ArrowRightIcon, PackageIcon } from "lucide-react";
+import { Suspense } from "react";
+import { ArrowRightIcon, LayersIcon, PackageIcon } from "lucide-react";
 
 import { CardFan } from "@/components/home/card-fan";
 import { GameMarquee } from "@/components/home/game-marquee";
 import { Scribble } from "@/components/home/scribble";
 import { MachineCard } from "@/components/machines/machine-card";
+import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import { Reveal, StaggerItem, StaggerList } from "@/components/motion/reveal";
 import { FadeIn } from "@/components/motion/fade-in";
+import { ProductCarousel } from "@/components/products/product-carousel";
 import { Button } from "@/components/ui/button";
-import { getMachines } from "@/lib/machines";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getMachineProducts, getMachines } from "@/lib/machines";
+import type { Machine } from "@/lib/machines/types";
+
+/** So viele Produkte zeigt das Karussell, danach folgt die Karte „Alle ansehen“. */
+const SHOWCASE_LIMIT = 10;
 
 const steps = [
   { title: "Automat finden", text: "Sieh auf der Karte, wo unsere Automaten stehen und wann sie erreichbar sind." },
@@ -18,7 +26,8 @@ const steps = [
 
 export default function Home() {
   const machines = getMachines();
-  const first = machines[0];
+  // Erster Automat, dessen Sortiment schon gezeigt wird („geplant“ blendet es aus).
+  const showcase = machines.find((machine) => machine.status !== "geplant");
 
   return (
     <div className="flex flex-col gap-20 pb-20 sm:gap-28">
@@ -39,15 +48,16 @@ export default function Home() {
               Automaten finden
               <ArrowRightIcon data-icon="inline-end" />
             </Button>
-            {first ? (
+            {showcase ? (
               <Button
                 size="lg"
                 variant="outline"
                 className="h-11 rounded-full bg-card px-5 text-base"
                 nativeButton={false}
-                render={<Link href={`/automaten/${first.slug}`} />}
+                render={<Link href="#sortiment" />}
               >
-                {first.name}
+                <LayersIcon data-icon="inline-start" />
+                Sortiment ansehen
               </Button>
             ) : null}
           </div>
@@ -56,6 +66,14 @@ export default function Home() {
       </section>
 
       <GameMarquee />
+
+      {showcase ? (
+        <section className="mx-auto flex w-full max-w-6xl scroll-mt-24 flex-col gap-6 px-4" id="sortiment" aria-labelledby="sortiment-titel">
+          <Suspense fallback={<ShowcaseSkeleton />}>
+            <ProductShowcase machine={showcase} />
+          </Suspense>
+        </section>
+      ) : null}
 
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4" aria-labelledby="so-gehts">
         <Reveal className="flex flex-col gap-2">
@@ -111,6 +129,69 @@ export default function Home() {
           </StaggerItem>
         </StaggerList>
       </section>
+    </div>
+  );
+}
+
+async function ProductShowcase({ machine }: { machine: Machine }) {
+  const { unavailable, products } = await getMachineProducts(machine);
+  const allHref = `/automaten/${machine.slug}#bestand`;
+
+  const header = (
+    <div className="flex flex-col gap-2">
+      <span className="font-mono text-xs tracking-wide text-brand uppercase">Sortiment</span>
+      <h2 id="sortiment-titel" className="text-3xl font-bold tracking-tight sm:text-4xl">
+        Was im Automaten liegt
+      </h2>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <MachineStatusBadge status={machine.status} />
+        <span>{machine.name}</span>
+      </div>
+    </div>
+  );
+
+  if (unavailable || products.length === 0) {
+    return (
+      <>
+        {header}
+        <Button size="lg" className="h-11 w-fit rounded-full px-5" nativeButton={false} render={<Link href={allHref} />}>
+          Zum Automaten
+          <ArrowRightIcon data-icon="inline-end" />
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Reveal>
+        <ProductCarousel
+          machineSlug={machine.slug}
+          products={products.slice(0, SHOWCASE_LIMIT)}
+          total={products.length}
+          header={header}
+        />
+      </Reveal>
+      <Button size="lg" className="h-11 w-fit rounded-full px-5 text-base" nativeButton={false} render={<Link href={allHref} />}>
+        Alle {products.length} Produkte ansehen
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
+    </>
+  );
+}
+
+function ShowcaseSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-20" />
+        <Skeleton className="h-9 w-72" />
+      </div>
+      <div className="flex gap-4 overflow-hidden">
+        {Array.from({ length: 5 }, (_, index) => (
+          <Skeleton key={index} className="aspect-4/5 w-[46%] shrink-0 rounded-2xl sm:w-1/3 lg:w-1/5" />
+        ))}
+      </div>
     </div>
   );
 }
