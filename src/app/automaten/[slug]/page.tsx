@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon, WrenchIcon } from "lucide-react";
+import { ArrowLeftIcon, ClockIcon, LayersIcon, MapPinIcon, NavigationIcon, WrenchIcon } from "lucide-react";
 
 import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
 import { OpeningHours } from "@/components/machines/opening-hours";
@@ -88,23 +88,32 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
               </dd>
             </div>
           </dl>
-          <Button
-            size="lg"
-            className="h-11 w-fit rounded-full px-5"
-            nativeButton={false}
-            render={<a href={directionsUrl(machine)} target="_blank" rel="noopener noreferrer" />}
-          >
-            <NavigationIcon data-icon="inline-start" />
-            Route planen
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            {machine.status === "geplant" ? null : (
+              <Button size="lg" className="h-11 rounded-full px-5" nativeButton={false} render={<a href="#bestand" />}>
+                <LayersIcon data-icon="inline-start" />
+                Sortiment ansehen
+              </Button>
+            )}
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-11 rounded-full bg-card px-5"
+              nativeButton={false}
+              render={<a href={directionsUrl(machine)} target="_blank" rel="noopener noreferrer" />}
+            >
+              <NavigationIcon data-icon="inline-start" />
+              Route planen
+            </Button>
+          </div>
         </div>
         <MachineMapLoader markers={[toMapMarker(machine)]} className="h-72 md:h-full md:min-h-96" />
       </FadeIn>
 
-      <section className="flex flex-col gap-5" aria-labelledby="bestand">
+      <section className="flex scroll-mt-24 flex-col gap-5" id="bestand" aria-labelledby="bestand-titel">
         <div className="flex flex-col gap-2">
           <span className="font-mono text-xs tracking-wide text-brand uppercase">Bestand</span>
-          <h2 id="bestand" className="text-3xl font-bold tracking-tight">
+          <h2 id="bestand-titel" className="text-3xl font-bold tracking-tight">
             Im Automaten
           </h2>
         </div>
