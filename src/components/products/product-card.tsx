@@ -4,10 +4,9 @@ import { cn } from "cn";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { ProductImage } from "@/components/products/product-image";
 import { StockBadge } from "@/components/products/stock-badge";
-import { formatPrice } from "@/lib/format";
 import { gameLabels, type MachineProduct } from "@/lib/machines/types";
 
-/** Produkt als Sammelkarte. Preis, Bestand und Fächer nur, wenn bekannt (Nayax). */
+/** Produkt als Sammelkarte. Bestand und Fächer nur, wenn bekannt (Nayax). Preise zeigen wir bewusst nicht. */
 export function ProductCard({ product, href }: { product: MachineProduct; href: string }) {
   const soldOut = product.stock !== undefined && product.stock <= 0;
   const showFooterMeta = (product.stock !== undefined && !soldOut) || product.slots.length > 0;
@@ -23,9 +22,7 @@ export function ProductCard({ product, href }: { product: MachineProduct; href: 
             <span className="truncate font-mono text-[0.6875rem] tracking-wide text-muted-foreground uppercase">
               {gameLabels[product.game]}
             </span>
-            {product.priceCents !== undefined ? (
-              <span className="font-heading text-sm font-bold whitespace-nowrap">{formatPrice(product.priceCents)}</span>
-            ) : product.language ? (
+            {product.language ? (
               <span className="font-mono text-[0.6875rem] tracking-wide text-muted-foreground uppercase">
                 {product.language}
               </span>

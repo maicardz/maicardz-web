@@ -20,8 +20,8 @@ const steps: Step[] = [
     ink: "text-brand-foreground",
   },
   {
-    title: "Bestand checken",
-    text: "Schau vorher nach, welche Booster und Boxen gerade in welchem Fach liegen.",
+    title: "Sortiment checken",
+    text: "Schau vorher nach, welche Booster und Boxen es im Automaten gibt.",
     icon: ScanSearchIcon,
     pack: "text-foreground",
     ink: "text-background",

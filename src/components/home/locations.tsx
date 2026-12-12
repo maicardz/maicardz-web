@@ -1,5 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon, ClockIcon, LayersIcon, MapPinIcon, NavigationIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { BrandName } from "@/components/brand";
 import { CardBack } from "@/components/card-back";
@@ -47,17 +49,41 @@ export function Locations({ machines }: { machines: Machine[] }) {
 export function MachineSpotlight({
   machine,
   index,
-  showMap = true,
+  media = "map",
 }: {
   machine: Machine;
   index: number;
-  /** Mini-Karte oben im Steckbrief; aus, wenn die Seite schon eine echte Karte zeigt. */
-  showMap?: boolean;
+  /** Mini-Karte oben (Startseite) oder Foto vom Automaten an der Seite (wenn die Seite schon eine echte Karte zeigt). */
+  media?: "map" | "photo";
 }) {
   const href = `/automaten/${machine.slug}`;
+  const photo = media === "photo" ? machine.photo : undefined;
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border bg-card transition-shadow duration-300 hover:shadow-xl hover:shadow-brand/10">
-      {showMap ? (
+    <article
+      className={cn(
+        "group flex h-full flex-col overflow-hidden rounded-3xl border bg-card transition-shadow duration-300 hover:shadow-xl hover:shadow-brand/10",
+        photo && "sm:flex-row",
+      )}
+    >
+      {photo ? (
+        <Link
+          href={href}
+          aria-label={`${machine.name} ansehen`}
+          className="relative block aspect-4/3 shrink-0 overflow-hidden border-b bg-muted outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:aspect-auto sm:w-2/5 sm:border-r sm:border-b-0"
+        >
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            sizes="(min-width: 1024px) 14rem, (min-width: 640px) 40vw, 100vw"
+            className="object-cover object-[50%_40%] transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <span className="absolute bottom-3 left-3 rounded-full border bg-card/90 px-2.5 py-1 font-mono text-[0.6875rem] tracking-wide text-muted-foreground uppercase shadow-sm backdrop-blur-sm">
+            Vor Ort
+          </span>
+        </Link>
+      ) : null}
+      {media === "map" ? (
         <Link
           href={href}
           aria-label={`${machine.name} ansehen`}
@@ -75,7 +101,7 @@ export function MachineSpotlight({
 
         <div className="flex flex-col gap-1">
           <span className="font-mono text-xs text-muted-foreground">{automatNumber(index)}</span>
-          <h3 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <h3 className={cn("text-3xl font-extrabold tracking-tight sm:text-4xl", photo && "lg:text-5xl")}>
             <Link href={href} className="outline-none hover:text-brand focus-visible:underline">
               {machine.name}
             </Link>
@@ -98,9 +124,9 @@ export function MachineSpotlight({
             </dd>
           </div>
           {machine.locationHint ? (
-            <div>
-              <dt className="sr-only">Wo im Gebäude</dt>
-              <dd className="pl-6">{machine.locationHint}</dd>
+            <div className="mt-2 flex flex-col gap-0.5 rounded-xl border border-brand/20 bg-brand/5 px-3 py-2.5">
+              <dt className="font-mono text-[0.6875rem] tracking-wide text-brand uppercase">Wo genau?</dt>
+              <dd className="text-foreground">{machine.locationHint}</dd>
             </div>
           ) : null}
         </dl>

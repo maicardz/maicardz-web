@@ -24,7 +24,7 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/products/product-card-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import {
   directionsUrl,
   formatAddress,
@@ -204,15 +204,11 @@ async function MachineStats({ machine }: { machine: Machine }) {
 
   const inStock = products.filter((product) => product.stock === undefined || product.stock > 0);
   const games = new Set(products.map((product) => product.game).filter((game) => game !== "sonstiges"));
-  const boosterPrices = inStock.flatMap((product) =>
-    product.category === "booster" && product.priceCents !== undefined ? [product.priceCents] : [],
-  );
   const pieces = inStock.reduce((sum, product) => sum + (product.stock ?? 0), 0);
 
   const stats = [
     { value: String(inStock.length), label: live ? "Produkte verfügbar" : "Produkte im Sortiment" },
     { value: String(games.size), label: games.size === 1 ? "Sammelkartenspiel" : "Sammelkartenspiele" },
-    live && boosterPrices.length > 0 ? { value: formatPrice(Math.min(...boosterPrices)), label: "Booster ab" } : null,
     live && pieces > 0 ? { value: String(pieces), label: "Stück auf Lager" } : null,
   ].filter((stat) => stat !== null);
 

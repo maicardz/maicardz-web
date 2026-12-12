@@ -14,7 +14,7 @@ import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import {
   directionsUrl,
   formatAddress,
@@ -125,14 +125,7 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
               ) : null}
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{product.name}</h1>
-            {product.priceCents !== undefined || product.stock !== undefined ? (
-              <div className="flex flex-wrap items-center gap-4">
-                {product.priceCents !== undefined ? (
-                  <span className="font-heading text-4xl font-bold text-brand">{formatPrice(product.priceCents)}</span>
-                ) : null}
-                {product.stock !== undefined ? <StockBadge stock={product.stock} className="text-sm" /> : null}
-              </div>
-            ) : null}
+            {product.stock !== undefined ? <StockBadge stock={product.stock} className="w-fit text-sm" /> : null}
             {product.slots.length > 0 ? (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-muted-foreground">{product.slots.length === 1 ? "Fach" : "Fächer"}</span>
