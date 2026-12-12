@@ -9,13 +9,15 @@ import type { InventorySlot } from "@/lib/machines/types";
  *
  * - Produktbelegung: GET /v1/machines/{MachineID}/machineProducts
  * - Bestand:         GET /v1/machines/{MachineID}/pickList  (OnHandStock je Fach)
+ * - Produktstamm:    GET /v1/products/{NayaxProductID}       (Name, Standardpreis)
  *
- * Die Pickliste ist die einzige dokumentierte Quelle für den aktuellen Bestand. Fehlt sie,
- * wird der Bestand aus PAR minus fehlender Menge (MissingStockByMDB/-DEX) geschätzt.
- *
- * Noch an echten Daten zu prüfen (siehe `pnpm nayax products <MachineID>`):
- * - Einheit der Preise (Doku sagt nur "double"), einstellbar über NAYAX_PRICE_UNIT
- * - ob `ProductName` in der Pickliste gefüllt ist
+ * Stand 12.12.2026 mit echten Daten:
+ * - Preise in Euro (6.5 = 6,50 €). Pro Fach ist `MachinePrice` meist leer, dann gilt
+ *   `ProductDefaultRetailPrice` aus dem Produktstamm. Eine Liste aller Produkte gibt es nicht (404),
+ *   deshalb ein Abruf pro Produkt.
+ * - Die Pickliste ist leer. Der Bestand wird geschätzt: PAR (Füllmenge) minus fehlende Menge
+ *   (MissingStockByMDB/-DEX). Stimmt, solange beim Befüllen jedes Fach bis PAR aufgefüllt wird.
+ * - Ein Eintrag mit NayaxProductID 0 ist ein Platzhalter ohne Produkt und wird übersprungen.
  */
 
 const DEFAULT_BASE_URL = "https://lynx.nayax.com/operational";
@@ -50,6 +52,15 @@ type NayaxPickListItem = {
   CreditCardPrice?: number | null;
   CashPrice?: number | null;
   RetailPrice?: number | null;
+};
+
+/** Ausschnitt aus `Product` (Lynx), alle Felder können null sein. */
+type NayaxProduct = {
+  ProductName?: string | null;
+  ProductDefaultRetailPrice?: number | null;
+  ProductCreditCardPrice?: number | null;
+  ProductCashPrice?: number | null;
+  ProductPictureURL?: string | null;
 };
 
 type Prices = Pick<NayaxMachineProduct, "MachinePrice" | "CreditCardPrice" | "CashPrice" | "RetailPrice">;
@@ -93,6 +104,19 @@ export function createNayaxSource(config: NayaxConfig): InventorySource {
   }
 
   const firstPrice = (item?: Prices) => item?.MachinePrice ?? item?.CreditCardPrice ?? item?.CashPrice ?? item?.RetailPrice;
+  const defaultPrice = (item?: NayaxProduct) =>
+    item?.ProductDefaultRetailPrice ?? item?.ProductCreditCardPrice ?? item?.ProductCashPrice;
+
+  /** Produktstamm je NayaxProductID. Ein fehlgeschlagener Abruf lässt nur Name und Standardpreis weg. */
+  async function getProducts(ids: number[]) {
+    const entries = await Promise.all(
+      ids.map(async (productId) => {
+        const product = await get<NayaxProduct>(`/v1/products/${productId}`, { allowNotFound: true }).catch(() => undefined);
+        return [productId, product] as const;
+      }),
+    );
+    return new Map(entries);
+  }
 
   return {
     async getInventory(nayaxMachineId) {
@@ -103,25 +127,32 @@ export function createNayaxSource(config: NayaxConfig): InventorySource {
         get<NayaxPickListItem[]>(`/v1/machines/${id}/pickList`, { allowNotFound: true }).catch(() => undefined),
       ]);
 
+      const assigned = (machineProducts ?? []).filter((product) => product.NayaxProductID);
+      const products = await getProducts([...new Set(assigned.map((product) => product.NayaxProductID!))]);
+
       const pickByMdb = new Map<number, NayaxPickListItem>();
       for (const item of pickList ?? []) {
         if (item.MDBCode != null) pickByMdb.set(item.MDBCode, item);
       }
 
       const slots: InventorySlot[] = [];
-      for (const product of machineProducts ?? []) {
-        if (product.NayaxProductID == null) continue;
+      for (const product of assigned) {
+        const productId = product.NayaxProductID!;
+        const master = products.get(productId);
         const pick = product.MDBCode != null ? pickByMdb.get(product.MDBCode) : undefined;
-        const name = pick?.ProductName || pick?.DEXProductName || product.DEXProductName || `Produkt ${product.NayaxProductID}`;
+        const name =
+          master?.ProductName || pick?.ProductName || pick?.DEXProductName || product.DEXProductName || `Produkt ${productId}`;
         const missing = product.MissingStockByMDB ?? product.MissingStockByDEX ?? 0;
         const stock = pick?.OnHandStock ?? (product.PAR != null ? product.PAR - missing : 0);
+        const price = firstPrice(product) ?? firstPrice(pick) ?? defaultPrice(master);
 
         slots.push({
           slot: pick?.SelectionID || String(product.MDBCode ?? product.MachineProductID ?? ""),
-          productCode: String(product.NayaxProductID),
+          productCode: String(productId),
           productName: name.trim(),
-          priceCents: toCents(firstPrice(product) ?? firstPrice(pick) ?? 0),
+          priceCents: price != null ? toCents(price) : undefined,
           stock: Math.max(0, stock),
+          imageUrl: /^https?:\/\//.test(master?.ProductPictureURL ?? "") ? master!.ProductPictureURL! : undefined,
         });
       }
 

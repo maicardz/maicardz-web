@@ -68,6 +68,8 @@ export type InventorySlot = {
   productName: string;
   priceCents?: number;
   stock?: number;
+  /** Produktbild aus Nayax (URL). Ein Bild aus products.ts hat Vorrang. */
+  imageUrl?: string;
 };
 
 export type Inventory = {

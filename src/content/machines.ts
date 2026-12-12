@@ -5,9 +5,8 @@ export const machines: Machine[] = [
   {
     slug: "globus-losheim",
     name: "Globus Losheim",
-    // TODO: echte MachineID aus `pnpm nayax machines` eintragen. Solange hier keine Zahl steht,
-    // zeigt die Seite nur das Sortiment aus src/content/products.ts (ohne Preise und Bestand).
-    nayaxMachineId: "demo-1",
+    // MachineID aus `pnpm nayax machines` (in Nayax heißt der Automat noch „Neuer Automat“).
+    nayaxMachineId: "594893493",
     status: "aktiv",
     address: { street: "Haagstraße 60", postalCode: "66679", city: "Losheim am See" },
     coordinates: { lat: 49.511965, lng: 6.7554256 },

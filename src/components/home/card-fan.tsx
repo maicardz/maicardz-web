@@ -2,7 +2,7 @@
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 
-import { Logo } from "@/components/brand";
+import { CardBack } from "@/components/card-back";
 
 const cards = [
   { rotate: -16, x: -88, y: 18, delay: 0.15, float: 0 },
@@ -82,20 +82,6 @@ export function CardFan() {
           </motion.div>
         ))}
       </motion.div>
-    </div>
-  );
-}
-
-function CardBack() {
-  return (
-    <div className="relative flex size-full items-center justify-center overflow-hidden rounded-2xl border-4 border-neutral-100 bg-neutral-950 shadow-2xl shadow-black/30 dark:border-neutral-800">
-      <div className="absolute inset-2 rounded-xl border border-brand/70" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(1_0_0/0.12),transparent_60%)]" />
-      <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,oklch(1_0_0/0.03)_0_2px,transparent_2px_10px)]" />
-      {/* Kartenrückseite ist immer dunkel, daher Logo fest im Dark-Theme */}
-      <div className="dark relative w-4/5">
-        <Logo className="w-full" />
-      </div>
     </div>
   );
 }
