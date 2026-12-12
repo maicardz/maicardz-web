@@ -27,16 +27,16 @@ export default function Home() {
   return (
     <div className="flex flex-col gap-20 overflow-x-clip pb-20 sm:gap-28">
       <section className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 pt-10 sm:pt-16 md:grid-cols-[1.1fr_1fr]">
-        <FadeIn className="flex flex-col gap-6">
+        <FadeIn className="flex min-w-0 flex-col gap-6">
           <span className="w-fit rounded-full border bg-card px-3 py-1 font-mono text-xs tracking-wide text-muted-foreground uppercase">
             Booster · Specials · Zubehör
           </span>
-          <h1 className="text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
-            Trading Cards aus dem <Scribble>Automaten</Scribble>
+          <h1 className="text-[clamp(2.5rem,13vw,3rem)] leading-[0.95] font-extrabold tracking-tight sm:text-6xl md:text-5xl lg:text-7xl">
+            Sammelkarten aus dem <Scribble>Automaten</Scribble>
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground">
-            Pokémon, One Piece, Yu-Gi-Oh!, Lorcana und mehr. Sieh online nach, was gerade im Automaten liegt, und hol es
-            dir vor Ort.
+            Pokémon, One Piece, Yu-Gi-Oh!, Lorcana und mehr. Schaut online nach, was ihr im Automaten findet, und holt es
+            euch vor Ort.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button size="lg" className="h-11 rounded-full px-5 text-base" nativeButton={false} render={<Link href="/automaten" />}>
@@ -116,7 +116,7 @@ async function ProductShowcase({ machine }: { machine: Machine }) {
     <div className="flex flex-col gap-2">
       <span className="font-mono text-xs tracking-wide text-brand uppercase">Sortiment</span>
       <h2 id="sortiment-titel" className="text-3xl font-bold tracking-tight sm:text-4xl">
-        Was im Automaten liegt
+        Was ihr im Automaten findet
       </h2>
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <MachineStatusBadge status={machine.status} />
