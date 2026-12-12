@@ -15,5 +15,11 @@ export const machines: Machine[] = [
       { days: "Mo–Sa", hours: "08:00–20:00" },
       { days: "So", hours: "geschlossen" },
     ],
+    locationHint: "Nach dem Eingang rechts, direkt bei den SB-Kassen",
+    directions: {
+      steps: ["Rein durch den Haupteingang", "Rechts den Gang runter", "Direkt bei den SB-Kassen"],
+      // Foto folgt: als public/machines/globus-losheim.jpg ablegen und hier eintragen.
+      // image: { src: "/machines/globus-losheim.jpg", alt: "Der maicardz-Automat im Globus Losheim bei den SB-Kassen" },
+    },
   },
 ];

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRightIcon, LayersIcon, PackageIcon } from "lucide-react";
+import { ArrowRightIcon, LayersIcon } from "lucide-react";
 
 import { CardFan } from "@/components/home/card-fan";
 import { GameMarquee } from "@/components/home/game-marquee";
+import { Locations } from "@/components/home/locations";
 import { Scribble } from "@/components/home/scribble";
-import { MachineCard } from "@/components/machines/machine-card";
+import { VendingSteps } from "@/components/home/vending-steps";
 import { MachineStatusBadge } from "@/components/machines/machine-status-badge";
-import { Reveal, StaggerItem, StaggerList } from "@/components/motion/reveal";
+import { Reveal } from "@/components/motion/reveal";
 import { FadeIn } from "@/components/motion/fade-in";
 import { ProductCarousel } from "@/components/products/product-carousel";
 import { Button } from "@/components/ui/button";
@@ -18,19 +19,13 @@ import type { Machine } from "@/lib/machines/types";
 /** So viele Produkte zeigt das Karussell, danach folgt die Karte „Alle ansehen“. */
 const SHOWCASE_LIMIT = 10;
 
-const steps = [
-  { title: "Automat finden", text: "Sieh auf der Karte, wo unsere Automaten stehen und wann sie erreichbar sind." },
-  { title: "Bestand checken", text: "Schau vorher nach, welche Booster und Boxen gerade in welchem Fach liegen." },
-  { title: "Vor Ort ziehen", text: "Bezahlen, Fach wählen, mitnehmen. Direkt am Automaten, ohne Wartezeit." },
-];
-
 export default function Home() {
   const machines = getMachines();
   // Erster Automat, dessen Sortiment schon gezeigt wird („geplant“ blendet es aus).
   const showcase = machines.find((machine) => machine.status !== "geplant");
 
   return (
-    <div className="flex flex-col gap-20 pb-20 sm:gap-28">
+    <div className="flex flex-col gap-20 overflow-x-clip pb-20 sm:gap-28">
       <section className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 pt-10 sm:pt-16 md:grid-cols-[1.1fr_1fr]">
         <FadeIn className="flex flex-col gap-6">
           <span className="w-fit rounded-full border bg-card px-3 py-1 font-mono text-xs tracking-wide text-muted-foreground uppercase">
@@ -75,60 +70,40 @@ export default function Home() {
         </section>
       ) : null}
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4" aria-labelledby="so-gehts">
-        <Reveal className="flex flex-col gap-2">
-          <span className="font-mono text-xs tracking-wide text-brand uppercase">So geht&apos;s</span>
-          <h2 id="so-gehts" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            In drei Schritten zum Booster
+      <section
+        className="mx-auto grid w-full max-w-6xl gap-8 px-4 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-16"
+        aria-labelledby="so-gehts"
+      >
+        <Reveal className="flex flex-col gap-5">
+          <h2
+            id="so-gehts"
+            className="text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl lg:text-8xl"
+          >
+            Finden. <br className="hidden lg:block" />
+            Checken. <br className="hidden lg:block" />
+            <span className="text-brand">Ziehen.</span>
           </h2>
+          <p className="max-w-sm text-lg text-muted-foreground">
+            Probier&apos;s aus: Tipp eine Fachnummer ein und zieh den Booster aus der Ausgabe.
+          </p>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            Fächer zum Testen:
+            {["11", "21", "31"].map((code) => (
+              <span
+                key={code}
+                className="rounded-sm bg-brand px-1.5 py-0.5 font-mono text-xs font-bold text-brand-foreground tabular-nums"
+              >
+                {code}
+              </span>
+            ))}
+          </p>
         </Reveal>
-        <StaggerList className="grid gap-4 sm:grid-cols-3">
-          {steps.map((step, index) => (
-            <StaggerItem key={step.title}>
-              <div className="flex h-full flex-col gap-3 rounded-2xl border bg-card p-6">
-                <span className="font-heading text-5xl font-extrabold text-brand/90 tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="text-lg font-semibold">{step.title}</h3>
-                <p className="text-sm text-muted-foreground">{step.text}</p>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerList>
+        <div className="mx-auto w-full max-w-md lg:max-w-none">
+          <VendingSteps />
+        </div>
       </section>
 
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4" aria-labelledby="automaten">
-        <Reveal className="flex flex-col gap-2">
-          <span className="font-mono text-xs tracking-wide text-brand uppercase">Standorte</span>
-          <h2 id="automaten" className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Unsere Automaten
-          </h2>
-        </Reveal>
-        <StaggerList className="grid gap-4 sm:grid-cols-2">
-          {machines.map((machine, index) => (
-            <StaggerItem key={machine.slug}>
-              <MachineCard machine={machine} index={index} />
-            </StaggerItem>
-          ))}
-          <StaggerItem>
-            <Link
-              href="/shop"
-              className="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-dashed p-5 transition-colors outline-none hover:border-brand/50 hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[0.6875rem] font-semibold tracking-wide text-accent-foreground uppercase">
-                  Bald
-                </span>
-                <PackageIcon className="size-6 text-muted-foreground transition-transform duration-300 group-hover:-rotate-12 group-hover:text-brand" />
-              </div>
-              <div className="flex flex-col gap-1">
-                <h3 className="text-2xl font-bold tracking-tight">Online-Shop</h3>
-                <p className="text-sm text-muted-foreground">Bald kannst du auch online bestellen.</p>
-              </div>
-            </Link>
-          </StaggerItem>
-        </StaggerList>
-      </section>
+      <Locations machines={machines} />
     </div>
   );
 }

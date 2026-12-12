@@ -53,6 +53,7 @@
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-live: live 2s ease-out infinite;
+  --animate-holo: holo 2.4s ease-in-out infinite alternate;
 
   @keyframes marquee {
     from {
@@ -60,6 +61,15 @@
     }
     to {
       transform: translateX(-50%);
+    }
+  }
+
+  @keyframes holo {
+    from {
+      background-position: 0% 0%;
+    }
+    to {
+      background-position: 100% 100%;
     }
   }
 
