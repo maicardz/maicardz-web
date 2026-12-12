@@ -2,7 +2,7 @@ export const siteConfig = {
   // Immer klein geschrieben.
   name: "maicardz",
   description:
-    "TCG-Automaten für Pokémon, One Piece, Yu‑Gi‑Oh!, Lorcana und mehr. Standorte, Öffnungszeiten und aktueller Bestand.",
+    "TCG-Automaten für Pokémon, One Piece, Yu‑Gi‑Oh!, Lorcana und mehr. Standorte, Öffnungszeiten und Sortiment.",
   mainNav: [
     { title: "Automaten", href: "/automaten", soon: false },
     { title: "Shop", href: "/shop", soon: true },

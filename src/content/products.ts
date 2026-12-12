@@ -118,6 +118,7 @@ export const catalog: Record<string, CatalogEntry> = {
     details: [
       "Erscheinungsjahr: 08/2026",
       "Inhalt: 6 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Monkey D. Luffy EB04-061 (Pirate Crew Super Parallel) (nicht garantiert enthalten)",
     ],
   },
@@ -132,6 +133,7 @@ export const catalog: Record<string, CatalogEntry> = {
     details: [
       "Erscheinungsjahr: 08/2026",
       "Inhalt: 12 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Monkey D. Luffy EB04-061 (Pirate Crew Super Parallel) (nicht garantiert enthalten)",
     ],
   },
@@ -147,6 +149,7 @@ export const catalog: Record<string, CatalogEntry> = {
       "Erscheinungsjahr: 11/2026",
       "Aktuellstes ONE PIECE Hauptset",
       "Inhalt: 12 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Saint Gunko OP18-065 (Super Alt Art) (nicht garantiert enthalten)",
     ],
   },
@@ -162,6 +165,7 @@ export const catalog: Record<string, CatalogEntry> = {
       "Erscheinungsjahr: 11/2026",
       "Aktuellstes ONE PIECE Hauptset",
       "Inhalt: 6 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Saint Gunko OP18-065 (Super Alt Art) (nicht garantiert enthalten)",
     ],
   },
@@ -176,6 +180,7 @@ export const catalog: Record<string, CatalogEntry> = {
     details: [
       "Erscheinungsjahr: 10/2026",
       "Inhalt: 12 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Nami EB05-055 (Gold-Version) (nicht garantiert enthalten)",
     ],
   },
@@ -190,6 +195,7 @@ export const catalog: Record<string, CatalogEntry> = {
     details: [
       "Erscheinungsjahr: 10/2026",
       "Inhalt: 6 zufällige Sammelkarten",
+      "Ware aus frischen Original-Cases, bestellt bei großen Händlern",
       "Set-Highlight: Nami EB05-055 (Gold-Version) (nicht garantiert enthalten)",
     ],
   },
@@ -459,12 +465,10 @@ export const catalog: Record<string, CatalogEntry> = {
     language: "de",
     image: "/products/maicardz-mystery-pokebag.png",
     details: [
-      "30 Tüten",
-      "25 Tüten enthalten jeweils 1× Pokémon Booster auf Deutsch + 1× Pokémon-ex-Sammelkarte",
-      "Die übrigen 5 Tüten enthalten jeweils eines der Highlights: Glurak oder Pikachu-ex aus Pokémon 30 Jahre (Near Mint), Pokémon 151 Booster auf Deutsch oder 2× Pokémon 30 Jahre Booster auf Deutsch",
-      "Zufällige Verteilung; kein bestimmter Inhalt garantiert",
-      "Persönlich zusammengestellt und verpackt von maicardz",
-      "Einblicke auf Instagram @maicardz.tcg",
+      "25/30 Tüten: 1× Pokémon Booster auf Deutsch + 1 Bonuskarte (z. B. ex-Karte)",
+      "5/30 Tüten: nur 1 Highlight – Glurak, Pikachu-ex, 151 Booster oder 2× 30 Jahre Booster",
+      "Welche Tüte was enthält, ist von außen nicht erkennbar",
+      "Verpackt von maicardz · Instagram @maicardz.tcg",
     ],
   },
   // POK-TINGR-DE
@@ -531,6 +535,7 @@ export const catalog: Record<string, CatalogEntry> = {
       "Inhalt: 1 Toploader (einzeln)",
       "Schutzhülle für eine Sammelkarte in Standardgröße",
       "Abbildung zeigt die Originalverpackung",
+      "Schütze deine gezogenen Hits: Karte zuerst in einen Sleeve (Spirale 57), dann in den Toploader",
     ],
   },
   // ZUB-SLV

@@ -46,10 +46,14 @@ export type Machine = {
   openingHours: { days: string; hours: string }[];
   /** Wo genau im Gebäude, z. B. „Im Eingangsbereich links“. */
   locationHint?: string;
+  /** Foto vom Automaten vor Ort, Pfad unter /public. */
+  photo?: { src: string; alt: string };
   /** Wegbeschreibung im Gebäude, Schritt für Schritt. Wird auf der Automaten-Seite angezeigt. */
   directions?: {
+    /** Einleitender Satz über den Schritten. */
+    intro?: string;
     steps: string[];
-    /** Foto vom Standort, Pfad unter /public, z. B. "/machines/globus-losheim.jpg". */
+    /** Foto vom Weg zum Automaten, Pfad unter /public, z. B. "/machines/globus-losheim-weg.jpg". */
     image?: { src: string; alt: string };
   };
 };

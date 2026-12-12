@@ -15,11 +15,20 @@ export const machines: Machine[] = [
       { days: "Mo–Sa", hours: "08:00–20:00" },
       { days: "So", hours: "geschlossen" },
     ],
-    locationHint: "Nach dem Eingang rechts, direkt bei den SB-Kassen",
+    locationHint: "Beim Ausgang der Scan & Go Kassen, zwischen Optiker und Apotheke",
+    photo: { src: "/machines/globus-losheim.jpg", alt: "Der maicardz-Automat im Globus Losheim" },
     directions: {
-      steps: ["Rein durch den Haupteingang", "Rechts den Gang runter", "Direkt bei den SB-Kassen"],
-      // Foto folgt: als public/machines/globus-losheim.jpg ablegen und hier eintragen.
-      // image: { src: "/machines/globus-losheim.jpg", alt: "Der maicardz-Automat im Globus Losheim bei den SB-Kassen" },
+      intro: "Ihr findet unseren Automaten beim Ausgang der Scan & Go Kassen, zwischen Optiker und Apotheke.",
+      steps: [
+        "Rein durch den Haupteingang",
+        "Rechts den Gang runter",
+        "Zum Ausgang der Scan & Go Kassen",
+        "Zwischen Optiker und Apotheke",
+      ],
+      image: {
+        src: "/machines/globus-losheim-weg.jpg",
+        alt: "Gang bei den Scan & Go Kassen im Globus Losheim, rechts der maicardz-Automat",
+      },
     },
   },
 ];

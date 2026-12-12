@@ -71,7 +71,7 @@ Siehe `src/lib/machines/types.ts`.
 | `/` | Startseite, Automaten-Teaser | statisch |
 | `/automaten` | Karte + Liste aller Automaten | statisch |
 | `/automaten/[slug]` | Standort, Karte, Öffnungszeiten, Produkte mit Suche | Partial Prerender, Bestand alle 5 Min. neu |
-| `/automaten/[slug]/[produkt]` | Produktdetail: Bild, Preis, Bestand, Fach, Standort | Partial Prerender |
+| `/automaten/[slug]/[produkt]` | Produktdetail: Bild, Bestand, Fach, Standort (Preise werden nicht angezeigt) | Partial Prerender |
 | `/shop` | „Online-Shop kommt bald“ | statisch |
 | `/api/health` | Health-Check | dynamisch |
 | `/impressum`, `/datenschutz` | Rechtstexte | statisch |
