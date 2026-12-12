@@ -1,16 +1,16 @@
 import type { CatalogEntry } from "@/lib/machines/types";
 
 // Produktinfos, die Nayax nicht liefert: Name, Bild, Eckdaten, TCG, Kategorie.
-// Solange Nayax nicht angebunden ist, zeigt die Seite genau diese Liste als Sortiment (ohne Preise und Bestand),
-// in dieser Reihenfolge. Jedes Produkt steht nur einmal hier, auch wenn es in mehreren Fächern liegt.
-//
-// Mit Nayax: Schlüssel durch die NayaxProductID ersetzen (als Text, z. B. "1234567"), IDs per
-// `pnpm nayax products <MachineID>`. Produkte ohne Eintrag erscheinen dann mit dem Namen aus Nayax und ohne Bild.
+// Schlüssel ist die NayaxProductID (als Text), darüber steht der Produktcode aus Nayax (DEXProductName).
+// IDs per `pnpm nayax products <MachineID>`. Jedes Produkt steht nur einmal hier, auch wenn es in mehreren
+// Fächern liegt. Die Reihenfolge hier ist die Reihenfolge auf der Seite. Produkte ohne Eintrag erscheinen
+// mit dem Namen aus Nayax und ohne Bild. Ohne Nayax zeigt die Seite genau diese Liste (ohne Preise und Bestand).
 //
 // Quelle: Produkttexte und -bilder von maicardz (Stand 12/2026), Bilder unter public/products.
 export const catalog: Record<string, CatalogEntry> = {
   // ── Booster ──
-  "pokemon-optimale-ordnung-de": {
+  // POK-OO-DE
+  "561968296741701": {
     slug: "pokemon-optimale-ordnung-de",
     name: "Pokémon Optimale Ordnung Booster",
     game: "pokemon",
@@ -23,7 +23,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Zygarde-ex 124/088 (Mega Hyper Rare) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-dunkelnacht-de": {
+  // POK-DN-DE
+  "561968296741702": {
     slug: "pokemon-dunkelnacht-de",
     name: "Pokémon Dunkelnacht Booster",
     game: "pokemon",
@@ -36,7 +37,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Darkrai-ex 116/083 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-wachsendes-chaos-de": {
+  // POK-WC-DE
+  "561968296741703": {
     slug: "pokemon-wachsendes-chaos-de",
     name: "Pokémon Wachsendes Chaos Booster",
     game: "pokemon",
@@ -49,7 +51,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Quajutsu-ex 122/086 (Mega Hyper Rare) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-fatale-flammen-de": {
+  // POK-FF-DE
+  "561968296741704": {
     slug: "pokemon-fatale-flammen-de",
     name: "Pokémon Fatale Flammen Booster",
     game: "pokemon",
@@ -62,7 +65,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Glurak X-ex 125/094 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-inferno-x-jp": {
+  // POK-IX-JP
+  "561968296741705": {
     slug: "pokemon-inferno-x-jp",
     name: "Pokémon Inferno X Booster",
     game: "pokemon",
@@ -75,7 +79,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Glurak X-ex 110/080 (SAR) (nicht garantiert enthalten)",
     ],
   },
-  "dragon-ball-fb11-en": {
+  // DRB-FB11-EN
+  "126307560458688": {
     slug: "dragon-ball-fb11-en",
     name: "Dragon Ball Super Card Game Fusion World – FB11 Brightness of Hope Booster",
     game: "dragon-ball",
@@ -88,7 +93,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Son Goku FB11-121 (Super Alternate Art) (nicht garantiert enthalten)",
     ],
   },
-  "magic-marvel-super-heroes-en": {
+  // MTG-MSH-EN
+  "126307560458689": {
     slug: "magic-marvel-super-heroes-en",
     name: "Magic: The Gathering – Marvel Super Heroes Play Booster",
     game: "magic",
@@ -101,7 +107,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: The Mind Stone (Borderless) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-op17-jp": {
+  // ONP-OP17-JP
+  "360745221861451": {
     slug: "one-piece-op17-jp",
     name: "One Piece Card Game OP17 – The World’s Strongest Warriors Booster",
     game: "one-piece",
@@ -114,7 +121,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Monkey D. Luffy EB04-061 (Pirate Crew Super Parallel) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-op17-en": {
+  // ONP-OP17-EN
+  "360745221861452": {
     slug: "one-piece-op17-en",
     name: "One Piece Card Game OP17 – The World’s Strongest Warriors Booster",
     game: "one-piece",
@@ -127,7 +135,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Monkey D. Luffy EB04-061 (Pirate Crew Super Parallel) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-op18-en": {
+  // ONP-OP18-EN
+  "360745221861453": {
     slug: "one-piece-op18-en",
     name: "One Piece Card Game OP18 – The Dominance of God Booster",
     game: "one-piece",
@@ -141,7 +150,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Saint Gunko OP18-065 (Super Alt Art) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-op18-jp": {
+  // ONP-OP18-JP
+  "360745221861454": {
     slug: "one-piece-op18-jp",
     name: "One Piece Card Game OP18 – The Dominance of God Booster",
     game: "one-piece",
@@ -155,7 +165,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Saint Gunko OP18-065 (Super Alt Art) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-eb05-en": {
+  // ONP-EB05-EN
+  "360745221861455": {
     slug: "one-piece-eb05-en",
     name: "One Piece Card Game EB05 – Heroines Edition Vol. 2 Extra Booster",
     game: "one-piece",
@@ -168,7 +179,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Nami EB05-055 (Gold-Version) (nicht garantiert enthalten)",
     ],
   },
-  "one-piece-eb05-jp": {
+  // ONP-EB05-JP
+  "360745221861456": {
     slug: "one-piece-eb05-jp",
     name: "One Piece Card Game EB05 – Heroines Edition Vol. 2 Extra Booster",
     game: "one-piece",
@@ -181,7 +193,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Nami EB05-055 (Gold-Version) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-30th-celebrations-jp": {
+  // POK-30C-JP
+  "561968296741706": {
     slug: "pokemon-30th-celebrations-jp",
     name: "Pokémon 30th Celebrations Booster",
     game: "pokemon",
@@ -194,7 +207,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mew R/RGB (RGB Rare) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-30-jahre-de": {
+  // POK-30J-DE
+  "561968296741707": {
     slug: "pokemon-30-jahre-de",
     name: "Pokémon 30 Jahre Booster",
     game: "pokemon",
@@ -207,7 +221,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mew R/RGB (RGB Rare) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-30th-celebrations-en": {
+  // POK-30C-EN
+  "561968296741708": {
     slug: "pokemon-30th-celebrations-en",
     name: "Pokémon 30th Celebrations Booster",
     game: "pokemon",
@@ -220,7 +235,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mew R/RGB (RGB Rare) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-erhabene-helden-de": {
+  // POK-EH-DE
+  "561968296741709": {
     slug: "pokemon-erhabene-helden-de",
     name: "Pokémon Erhabene Helden Booster",
     game: "pokemon",
@@ -233,7 +249,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Pikachu-ex 276/217 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-ascended-heroes-en": {
+  // POK-AH-EN
+  "561968296741710": {
     slug: "pokemon-ascended-heroes-en",
     name: "Pokémon Ascended Heroes Booster",
     game: "pokemon",
@@ -246,7 +263,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega Gengar ex 284/217 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-prismatische-entwicklungen-de": {
+  // POK-PE-DE
+  "561968296741711": {
     slug: "pokemon-prismatische-entwicklungen-de",
     name: "Pokémon Prismatische Entwicklungen Booster",
     game: "pokemon",
@@ -259,7 +277,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Nachtara-ex 161/131 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-prismatic-evolutions-en": {
+  // POK-PEV-EN
+  "561968296741712": {
     slug: "pokemon-prismatic-evolutions-en",
     name: "Pokémon Prismatic Evolutions Booster",
     game: "pokemon",
@@ -272,7 +291,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Umbreon ex 161/131 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-delta-herrschaft-de": {
+  // POK-DH-DE
+  "561968296741713": {
     slug: "pokemon-delta-herrschaft-de",
     name: "Pokémon Delta Herrschaft Booster",
     game: "pokemon",
@@ -285,7 +305,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Rayquaza-ex 138/103 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-ewige-rivalen-jp": {
+  // POK-ER-JP
+  "561968296741714": {
     slug: "pokemon-ewige-rivalen-jp",
     name: "Pokémon Ewige Rivalen Booster",
     game: "pokemon",
@@ -298,7 +319,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Team Rocket's Mewtwo ex 231/182 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-ewige-rivalen-de": {
+  // POK-ER-DE
+  "561968296741715": {
     slug: "pokemon-ewige-rivalen-de",
     name: "Pokémon Ewige Rivalen Booster",
     game: "pokemon",
@@ -311,7 +333,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Team Rockets Mewtu-ex 231/182 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-destined-rivals-en": {
+  // POK-DR-EN
+  "561968296741716": {
     slug: "pokemon-destined-rivals-en",
     name: "Pokémon Destined Rivals Booster",
     game: "pokemon",
@@ -324,7 +347,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Team Rocket's Mewtwo ex 231/182 (SIR) (nicht garantiert enthalten)",
     ],
   },
-  "pokemon-aura-seeker-jp": {
+  // POK-AS-JP
+  "561968296741717": {
     slug: "pokemon-aura-seeker-jp",
     name: "Pokémon Aura Seeker Booster",
     game: "pokemon",
@@ -338,7 +362,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mega-Lucario Z-ex 110/078 (SAR) (nicht garantiert enthalten)",
     ],
   },
-  "riftbound-radiance-en": {
+  // RIF-RAD-EN
+  "126307560458690": {
     slug: "riftbound-radiance-en",
     name: "Riftbound: League of Legends – Radiance Booster",
     game: "riftbound",
@@ -352,7 +377,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Riven, The Exile 173*/167 (Signature) (nicht garantiert enthalten)",
     ],
   },
-  "lorcana-die-stadt-hyperia-de": {
+  // LOR-HYP-DE
+  "126307560458691": {
     slug: "lorcana-die-stadt-hyperia-de",
     name: "Disney Lorcana – Die Stadt Hyperia Booster",
     game: "lorcana",
@@ -365,7 +391,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mickey Mouse – Best in Town 241/204 (Iconic) (nicht garantiert enthalten)",
     ],
   },
-  "topps-bundesliga-flagship-de": {
+  // TOP-BLF-DE
+  "597153442430800": {
     slug: "topps-bundesliga-flagship-de",
     name: "Topps Bundesliga Flagship 2026/27 Booster",
     game: "fussball",
@@ -379,7 +406,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Beispielkarte im Bild: Harry Kane (nicht garantiert enthalten)",
     ],
   },
-  "topps-match-attax-ucc-en": {
+  // TOP-MAX-EN
+  "597153442430801": {
     slug: "topps-match-attax-ucc-en",
     name: "Topps Match Attax UCC 2026/27 Booster",
     game: "fussball",
@@ -392,7 +420,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Kylian Mbappé (Real Madrid, #146) (nicht garantiert enthalten)",
     ],
   },
-  "yugioh-beyond-the-brave-en": {
+  // YGO-BTB-EN
+  "126307560458692": {
     slug: "yugioh-beyond-the-brave-en",
     name: "Yu-Gi-Oh! Beyond the Brave Booster",
     game: "yugioh",
@@ -405,7 +434,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: The Great Gallant Bandit (Starlight Rare) (nicht garantiert enthalten)",
     ],
   },
-  "cyberpunk-welcome-to-night-city-en": {
+  // CYB-WNC-EN
+  "126307560458693": {
     slug: "cyberpunk-welcome-to-night-city-en",
     name: "Cyberpunk TCG – Welcome to Night City Booster",
     game: "cyberpunk",
@@ -420,7 +450,8 @@ export const catalog: Record<string, CatalogEntry> = {
   },
 
   // ── Specials ──
-  "maicardz-mystery-pokebag": {
+  // MAI-BAG-DE
+  "833894398131014": {
     slug: "maicardz-mystery-pokebag",
     name: "maicardz Mystery Pokébag V1",
     game: "pokemon",
@@ -436,16 +467,28 @@ export const catalog: Record<string, CatalogEntry> = {
       "Einblicke auf Instagram @maicardz.tcg",
     ],
   },
-  "pokemon-30-jahre-mini-tin-de": {
-    slug: "pokemon-30-jahre-mini-tin-de",
-    name: "Pokémon 30 Jahre Mini Tin",
+  // POK-TINGR-DE
+  "833894398131015": {
+    slug: "pokemon-30-jahre-mini-tin-gruen-de",
+    name: "Pokémon 30 Jahre Mini Tin (grün)",
     game: "pokemon",
     category: "special",
     language: "de",
     image: "/products/pokemon-30-jahre-mini-tin-de.png",
     details: ["Erscheinungsjahr: 10/2026", "Enthält Boosterpacks, Einzelkarte (vom Motiv der Box) und Stickerbogen"],
   },
-  "pokemon-pokeball-tin-de": {
+  // POK-TINRT-DE
+  "833894398131016": {
+    slug: "pokemon-30-jahre-mini-tin-rot-de",
+    name: "Pokémon 30 Jahre Mini Tin (rot)",
+    game: "pokemon",
+    category: "special",
+    language: "de",
+    image: "/products/pokemon-30-jahre-mini-tin-de.png",
+    details: ["Erscheinungsjahr: 10/2026", "Enthält Boosterpacks, Einzelkarte (vom Motiv der Box) und Stickerbogen"],
+  },
+  // POK-BALL-DE
+  "833894398131017": {
     slug: "pokemon-pokeball-tin-de",
     name: "Pokémon Pokéball-Tin",
     game: "pokemon",
@@ -458,7 +501,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Enthält 3 Boosterpacks und 2 Stickerbögen",
     ],
   },
-  "ultimate-dropz-lautrer-liebe-de": {
+  // UDZ-LL-DE
+  "833894398131018": {
     slug: "ultimate-dropz-lautrer-liebe-de",
     name: "Ultimate Dropz – FCK „Lautrer Liebe“",
     game: "fussball",
@@ -476,7 +520,8 @@ export const catalog: Record<string, CatalogEntry> = {
   },
 
   // ── Zubehör ──
-  toploader: {
+  // ZUB-TL
+  "116991423801021": {
     slug: "toploader",
     name: "Toploader",
     game: "sonstiges",
@@ -488,7 +533,8 @@ export const catalog: Record<string, CatalogEntry> = {
       "Abbildung zeigt die Originalverpackung",
     ],
   },
-  kartenhuellen: {
+  // ZUB-SLV
+  "116991423801022": {
     slug: "kartenhuellen",
     name: "Kartenhüllen",
     game: "sonstiges",

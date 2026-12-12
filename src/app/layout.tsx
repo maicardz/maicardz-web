@@ -47,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${code.variable} h-full antialiased`}
     >
-      <body className="relative flex min-h-full flex-col">
+      <body className="relative flex min-h-full flex-col overflow-x-clip">
         {/* Dezentes Punktraster als Papierstruktur */}
         <div
           aria-hidden

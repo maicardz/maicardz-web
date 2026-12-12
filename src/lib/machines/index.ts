@@ -72,6 +72,8 @@ function groupByProduct(inventory: Inventory): MachineProduct[] {
     };
     byCode.set(slot.productCode, {
       ...entry,
+      // Bild aus products.ts, sonst aus Nayax. Ohne beides zeigt ProductImage die maicardz-Kartenrückseite.
+      image: entry.image ?? slot.imageUrl,
       code: slot.productCode,
       priceCents: slot.priceCents,
       stock: slot.stock,

@@ -46,6 +46,12 @@ export type Machine = {
   openingHours: { days: string; hours: string }[];
   /** Wo genau im Gebäude, z. B. „Im Eingangsbereich links“. */
   locationHint?: string;
+  /** Wegbeschreibung im Gebäude, Schritt für Schritt. Wird auf der Automaten-Seite angezeigt. */
+  directions?: {
+    steps: string[];
+    /** Foto vom Standort, Pfad unter /public, z. B. "/machines/globus-losheim.jpg". */
+    image?: { src: string; alt: string };
+  };
 };
 
 /** Produktinfos, die Nayax nicht liefert (Bild, Text, TCG). Schlüssel ist der Nayax-Produktcode. */
@@ -68,6 +74,8 @@ export type InventorySlot = {
   productName: string;
   priceCents?: number;
   stock?: number;
+  /** Produktbild aus Nayax (URL). Ein Bild aus products.ts hat Vorrang. */
+  imageUrl?: string;
 };
 
 export type Inventory = {

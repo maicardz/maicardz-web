@@ -123,9 +123,15 @@ Zu klären mit der API-Doku: Liefert Nayax den Bestand pro Fach direkt? Können 
 - [ ] Impressum und Datenschutz
 
 ### M3: Nayax-Anbindung
-- [ ] API-Zugang (Lynx API) und Doku
-- [x] Nayax-Quelle für `InventorySource` (`src/lib/inventory/nayax-source.ts`, ungetestet gegen echte API)
-- [ ] Produktcodes, Bilder und Texte in `src/content/products.ts`
+- [x] API-Zugang (Lynx Read Access, von Nayax am 12.12.2026 eingerichtet)
+- [x] Nayax-Quelle für `InventorySource` (`src/lib/inventory/nayax-source.ts`, gegen echte API getestet)
+- [x] Produktcodes, Bilder und Texte in `src/content/products.ts`
+- [ ] `NAYAX_API_TOKEN` in Netlify setzen
+
+**Erkenntnisse aus der echten API (12.12.2026):**
+- Preise in Euro (6.5). Pro Fach meist leer, dann gilt der Standardpreis aus dem Produktstamm (`/v1/products/{id}`).
+- Pickliste leer: Bestand = PAR minus fehlende Menge. Stimmt nur, wenn beim Befüllen jedes Fach bis PAR aufgefüllt wird.
+- „Show Token“ in Nayax Core erzeugt einen neuen Token, der alte wird damit ungültig.
 
 **Anbinden, sobald das Konto da ist:**
 1. Token erzeugen: Nayax Core → Account Settings → Security and Login → User Tokens → „Lynx Token“. Für Produktion ggf. Freischaltung beim Nayax-Support anfragen.

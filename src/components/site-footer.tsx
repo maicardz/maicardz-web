@@ -15,7 +15,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t bg-card/50">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 pt-12 pb-8 md:grid-cols-12">
-        <div className="col-span-2 flex flex-col gap-4 md:order-1 md:col-span-5">
+        <div className="col-span-2 flex flex-col gap-4 md:order-1 md:col-span-4">
           <Wordmark className="h-10 self-start" />
           <p className="max-w-xs text-sm text-pretty text-muted-foreground">{siteConfig.description}</p>
         </div>
@@ -35,7 +35,7 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <div className="flex flex-col gap-3 md:order-4 md:col-span-2">
+        <div className="flex flex-col gap-3 md:order-4 md:col-span-3">
           <FooterHeading>Folgen</FooterHeading>
           <a
             href={siteConfig.instagram.url}
