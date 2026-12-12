@@ -19,7 +19,7 @@ import { OpenNowBadge } from "@/components/machines/open-now-badge";
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { MachineMapLoader } from "@/components/map/machine-map-loader";
 import { ProductBrowser } from "@/components/products/product-browser";
-import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
+import { InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/products/product-card-skeleton";
@@ -241,9 +241,7 @@ async function MachineInventory({ machine }: { machine: Machine }) {
           </span>
           Live · Stand {formatDateTime(updatedAt)}
         </p>
-      ) : (
-        <AssortmentNotice />
-      )}
+      ) : null}
       {machine.status === "wartung" ? (
         <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
           <WrenchIcon className="size-4 shrink-0" />

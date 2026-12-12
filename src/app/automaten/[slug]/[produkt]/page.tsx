@@ -7,7 +7,7 @@ import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon } from "lucide-rea
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { CardBackTile, ProductImage } from "@/components/products/product-image";
-import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
+import { InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { StockBadge } from "@/components/products/stock-badge";
 import { Badge } from "@/components/ui/badge";
 import { FadeIn } from "@/components/motion/fade-in";
@@ -75,7 +75,6 @@ async function ProductDetails({ params }: Pick<Props, "params">) {
 
   return (
     <>
-      {live ? null : <AssortmentNotice />}
       <Button
         variant="ghost"
         size="sm"
