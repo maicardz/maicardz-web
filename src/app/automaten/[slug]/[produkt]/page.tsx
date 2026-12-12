@@ -6,7 +6,7 @@ import { ArrowLeftIcon, ClockIcon, MapPinIcon, NavigationIcon } from "lucide-rea
 
 import { OpeningHours } from "@/components/machines/opening-hours";
 import { TiltCard } from "@/components/motion/tilt-card";
-import { ProductImage } from "@/components/products/product-image";
+import { CardBackTile, ProductImage } from "@/components/products/product-image";
 import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { StockBadge } from "@/components/products/stock-badge";
 import { Badge } from "@/components/ui/badge";
@@ -197,7 +197,9 @@ function ProductSkeleton() {
     <div className="flex flex-col gap-8">
       <Skeleton className="h-7 w-48" />
       <div className="grid gap-8 md:grid-cols-2">
-        <Skeleton className="aspect-square rounded-xl" />
+        <div className="relative aspect-square overflow-hidden rounded-xl border bg-paper">
+          <CardBackTile loading />
+        </div>
         <div className="flex flex-col gap-4">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="h-9 w-3/4" />

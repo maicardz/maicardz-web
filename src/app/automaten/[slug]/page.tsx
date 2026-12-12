@@ -11,6 +11,7 @@ import { ProductBrowser } from "@/components/products/product-browser";
 import { AssortmentNotice, InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { FadeIn } from "@/components/motion/fade-in";
 import { Button } from "@/components/ui/button";
+import { ProductCardSkeleton } from "@/components/products/product-card-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -167,9 +168,9 @@ function MachineSkeleton() {
 
 function ProductGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" role="status" aria-label="Bestand wird geladen">
       {Array.from({ length: 8 }, (_, index) => (
-        <Skeleton key={index} className="aspect-4/5 rounded-2xl" />
+        <ProductCardSkeleton key={index} />
       ))}
     </div>
   );

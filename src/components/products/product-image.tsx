@@ -28,10 +28,28 @@ export function ProductImage({ src, alt, sizes, className, priority }: ProductIm
           className="object-cover"
         />
       ) : (
-        <div className="flex size-full items-center justify-center" role="img" aria-label={alt}>
-          <CardBack className="aspect-5/7 h-3/4 w-auto -rotate-3 rounded-xl border-2 shadow-lg" />
-        </div>
+        <CardBackTile label={alt} />
       )}
+    </div>
+  );
+}
+
+/**
+ * maicardz-Kartenrückseite in der Bildfläche: Ersatz für fehlende Produktbilder und,
+ * mit `loading`, Platzhalter solange der Bestand lädt.
+ */
+export function CardBackTile({ label, loading }: { label?: string; loading?: boolean }) {
+  return (
+    <div
+      className="flex size-full items-center justify-center"
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+    >
+      <CardBack
+        className={cn(
+          "aspect-5/7 h-3/4 w-auto -rotate-3 rounded-xl border-2 shadow-lg",
+          loading && "animate-pulse motion-reduce:animate-none",
+        )}
+      />
     </div>
   );
 }
