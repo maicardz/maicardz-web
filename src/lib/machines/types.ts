@@ -42,6 +42,8 @@ export type Machine = {
   status: MachineStatus;
   address: { street: string; postalCode: string; city: string };
   coordinates: { lat: number; lng: number };
+  /** Link zum Google-Maps-Eintrag des Automaten (Teilen → Link kopieren). */
+  googleMapsUrl?: string;
   /** Öffnungszeiten des Gebäudes, in dem der Automat steht. */
   openingHours: { days: string; hours: string }[];
   /** Wo genau im Gebäude, z. B. „Im Eingangsbereich links“. */
@@ -90,10 +92,12 @@ export type Inventory = {
   live: boolean;
 };
 
-/** Ein Produkt im Automaten. Mehrere Fächer mit demselben Produkt werden zusammengefasst. */
+/**
+ * Ein Produkt im Automaten. Mehrere Fächer mit demselben Produkt werden zusammengefasst.
+ * Bewusst ohne Preis: Preise zeigen wir nicht an, sie sollen auch nicht im Seitenquelltext landen.
+ */
 export type MachineProduct = CatalogEntry & {
   code: string;
-  priceCents?: number;
   stock?: number;
   slots: string[];
 };

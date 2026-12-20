@@ -113,7 +113,19 @@ export function MachineSpotlight({
             <dt className="sr-only">Adresse</dt>
             <dd className="flex items-start gap-2">
               <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {formatAddress(machine)}
+              <span className="flex flex-col gap-0.5">
+                {formatAddress(machine)}
+                {machine.googleMapsUrl ? (
+                  <a
+                    href={machine.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit text-sm font-medium text-brand underline-offset-4 hover:underline"
+                  >
+                    Auf Google Maps ansehen ↗
+                  </a>
+                ) : null}
+              </span>
             </dd>
           </div>
           <div>

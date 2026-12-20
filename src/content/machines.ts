@@ -9,7 +9,9 @@ export const machines: Machine[] = [
     nayaxMachineId: "594893493",
     status: "aktiv",
     address: { street: "Haagstraße 60", postalCode: "66679", city: "Losheim am See" },
-    coordinates: { lat: 49.511965, lng: 6.7554256 },
+    // Position des Google-Maps-Pins „maicardz“ (nicht die Gebäudemitte), damit Karte und Route genau zum Automaten führen.
+    coordinates: { lat: 49.5130195, lng: 6.7566426 },
+    googleMapsUrl: "https://maps.app.goo.gl/grkNrfBY7ELVA4AY7",
     // Öffnungszeiten der Globus Markthalle laut globus.de/losheim (Stand 29.11.2026)
     openingHours: [
       { days: "Mo–Sa", hours: "08:00–20:00" },

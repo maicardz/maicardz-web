@@ -151,6 +151,16 @@ function FactSheet({ machine, number }: { machine: Machine; number: string }) {
               Wegbeschreibung ansehen
             </a>
           ) : null}
+          {machine.googleMapsUrl ? (
+            <a
+              href={machine.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-fit text-sm font-medium text-brand underline-offset-4 hover:underline"
+            >
+              Auf Google Maps ansehen ↗
+            </a>
+          ) : null}
         </FactRow>
         <FactRow label="Geöffnet">
           <OpeningHours hours={machine.openingHours} />

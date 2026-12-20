@@ -12,6 +12,7 @@ export type MapMarker = {
   lat: number;
   lng: number;
   active: boolean;
+  googleMapsUrl?: string;
 };
 
 const markerIcon = (active: boolean) =>
@@ -38,6 +39,14 @@ function popupContent(marker: MapMarker): HTMLElement {
   const address = document.createElement("span");
   address.textContent = marker.address;
   wrapper.append(link, address);
+  if (marker.googleMapsUrl) {
+    const google = document.createElement("a");
+    google.href = marker.googleMapsUrl;
+    google.target = "_blank";
+    google.rel = "noopener noreferrer";
+    google.textContent = "Auf Google Maps ansehen ↗";
+    wrapper.append(google);
+  }
   return wrapper;
 }
 

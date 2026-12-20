@@ -57,9 +57,6 @@ function groupByProduct(inventory: Inventory): MachineProduct[] {
     const existing = byCode.get(slot.productCode);
     if (existing) {
       if (slot.stock !== undefined) existing.stock = (existing.stock ?? 0) + slot.stock;
-      if (slot.priceCents !== undefined) {
-        existing.priceCents = Math.min(existing.priceCents ?? slot.priceCents, slot.priceCents);
-      }
       if (slot.slot) existing.slots.push(slot.slot);
       continue;
     }
@@ -75,7 +72,6 @@ function groupByProduct(inventory: Inventory): MachineProduct[] {
       // Bild aus products.ts, sonst aus Nayax. Ohne beides zeigt ProductImage die maicardz-Kartenrückseite.
       image: entry.image ?? slot.imageUrl,
       code: slot.productCode,
-      priceCents: slot.priceCents,
       stock: slot.stock,
       slots: slot.slot ? [slot.slot] : [],
     });
@@ -116,5 +112,6 @@ export function toMapMarker(machine: Machine) {
     lat: machine.coordinates.lat,
     lng: machine.coordinates.lng,
     active: machine.status === "aktiv",
+    googleMapsUrl: machine.googleMapsUrl,
   };
 }
