@@ -1,15 +1,28 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { animate, AnimatePresence, motion, useMotionValue, type Variants } from "motion/react";
-import { BanknoteIcon, CreditCardIcon, HandIcon, MapPinIcon, ScanSearchIcon, type LucideIcon } from "lucide-react";
+import { ArrowRightIcon, BanknoteIcon, CreditCardIcon, HandIcon, MapPinIcon, ScanSearchIcon, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
 import { BrandName } from "@/components/brand";
 import { BoosterPack, TearingPack, WIGGLE_S } from "@/components/booster-pack";
 import { CardBack } from "@/components/card-back";
 
-type Step = { title: string; text: string; icon: LucideIcon; pack: string; ink: string };
+type Step = {
+  title: string;
+  text: string;
+  icon: LucideIcon;
+  pack: string;
+  ink: string;
+  /** Wohin der geöffnete Booster führt. Ohne Automaten mit Sortiment immer zur Übersicht. */
+  href: (machineSlug?: string) => string;
+  /** Hinweis während der Öffnung, wohin es gleich geht. */
+  next: string;
+};
+
+const machineHref = (hash: string) => (slug?: string) => (slug ? `/automaten/${slug}#${hash}` : "/automaten");
 
 const steps: Step[] = [
   {
@@ -18,6 +31,8 @@ const steps: Step[] = [
     icon: MapPinIcon,
     pack: "text-brand",
     ink: "text-brand-foreground",
+    href: () => "/automaten",
+    next: "Zu den Automaten",
   },
   {
     title: "Sortiment checken",
@@ -25,6 +40,8 @@ const steps: Step[] = [
     icon: ScanSearchIcon,
     pack: "text-foreground",
     ink: "text-background",
+    href: machineHref("bestand"),
+    next: "Zum Sortiment",
   },
   {
     title: "Vor Ort ziehen",
@@ -32,6 +49,8 @@ const steps: Step[] = [
     icon: HandIcon,
     pack: "text-brand",
     ink: "text-brand-foreground",
+    href: machineHref("weg"),
+    next: "Zur Wegbeschreibung",
   },
 ];
 
@@ -58,9 +77,11 @@ type Opening = TrayItem & { from: Origin };
 
 /**
  * „So geht's“ als bedienbare Front eines Automaten (hochkant wie das Original): Fachnummer tippen,
- * der Booster fällt in die Ausgabe, dort lässt er sich herausziehen und wird geöffnet. Immer im dunklen Look.
+ * der Booster fällt in die Ausgabe, dort lässt er sich herausziehen und wird geöffnet. Danach geht es auf
+ * die Seite, um die es im Schritt geht. Immer im dunklen Look.
  */
-export function VendingSteps() {
+export function VendingSteps({ machineSlug }: { machineSlug?: string }) {
+  const router = useRouter();
   const [slots, setSlots] = useState<SlotState[]>(["full", "full", "full"]);
   const [fills, setFills] = useState([0, 0, 0]);
   const [tray, setTray] = useState<TrayItem[]>([]);
@@ -85,7 +106,21 @@ export function VendingSteps() {
   const later = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(fn, ms));
   };
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      // Next.js behält die Seite beim Wegnavigieren im Speicher: Automat für die Rückkehr zurücksetzen.
+      latest.current.opening = null;
+      setOpening(null);
+      setTray([]);
+      setSlots(["full", "full", "full"]);
+      setInput("");
+      setMessage(null);
+      setFlash(null);
+    },
+    [],
+  );
 
   function showMessage(text: string) {
     setMessage(text);
@@ -136,6 +171,7 @@ export function VendingSteps() {
     latest.current.opening = item;
     setTray((prev) => prev.filter((other) => other.id !== item.id));
     setOpening({ ...item, from });
+    router.prefetch(steps[item.index].href(machineSlug));
     later(OPENING_MS, () => closeOpening(item));
   }
 
@@ -145,6 +181,7 @@ export function VendingSteps() {
     setOpening(null);
     setSlots((prev) => prev.map((state, i) => (i === item.index ? "full" : state)));
     setFills((prev) => prev.map((count, i) => (i === item.index ? count + 1 : count)));
+    router.push(steps[item.index].href(machineSlug));
   }
 
   const display = message ?? (input ? input.padEnd(2, "_") : "--");
@@ -330,7 +367,7 @@ const twinkles = [
 
 /**
  * Booster fliegt von der Stelle, an der er losgelassen wurde, über die Ausgabe, reißt auf, drei Karten
- * springen heraus. Klick schließt früher.
+ * springen heraus. Danach geht es zur passenden Seite, ein Klick springt sofort dorthin.
  */
 function PackOpening({ step, from, onClose }: { step: Step; from: Origin; onClose: () => void }) {
   const packRef = useRef<HTMLDivElement>(null);
@@ -363,7 +400,7 @@ function PackOpening({ step, from, onClose }: { step: Step; from: Origin; onClos
   return (
     <motion.div
       role="status"
-      aria-label="Booster geöffnet: Viel Glück!"
+      aria-label={`Booster geöffnet: Viel Glück! ${step.next}`}
       className="absolute inset-0 z-30 flex cursor-pointer items-end justify-center overflow-hidden rounded-[1.75rem] pb-20"
       exit={{ opacity: 0, transition: { duration: 0.35 } }}
       onClick={onClose}
@@ -437,6 +474,15 @@ function PackOpening({ step, from, onClose }: { step: Step; from: Origin; onClos
           </motion.div>
         </motion.div>
       </div>
+      <motion.span
+        className="absolute inset-x-0 bottom-9 flex items-center justify-center gap-2 text-sm font-semibold"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: OPENING_FLIP + 0.3 }}
+      >
+        {step.next}
+        <ArrowRightIcon className="size-4 text-brand" aria-hidden />
+      </motion.span>
     </motion.div>
   );
 }

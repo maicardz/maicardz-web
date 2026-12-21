@@ -488,7 +488,7 @@ export const catalog: Record<string, CatalogEntry> = {
     game: "pokemon",
     category: "special",
     language: "de",
-    image: "/products/pokemon-30-jahre-mini-tin-de.png",
+    image: "/products/pokemon-30-jahre-mini-tin-rot-de.png",
     details: ["Erscheinungsjahr: 10/2026", "Enthält Boosterpacks, Einzelkarte (vom Motiv der Box) und Stickerbogen"],
   },
   // POK-BALL-DE

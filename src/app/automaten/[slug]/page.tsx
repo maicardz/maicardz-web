@@ -21,6 +21,7 @@ import { MachineMapLoader } from "@/components/map/machine-map-loader";
 import { ProductBrowser } from "@/components/products/product-browser";
 import { InventoryUnavailableNotice } from "@/components/products/inventory-notices";
 import { FadeIn } from "@/components/motion/fade-in";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { Button } from "@/components/ui/button";
 import { ProductCardSkeleton } from "@/components/products/product-card-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -116,6 +117,7 @@ async function MachineDetails({ params }: Pick<PageProps<"/automaten/[slug]">, "
           </Suspense>
         )}
       </section>
+      <ScrollToHash />
     </>
   );
 }

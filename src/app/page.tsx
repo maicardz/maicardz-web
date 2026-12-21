@@ -99,7 +99,7 @@ export default function Home() {
           </p>
         </Reveal>
         <div className="mx-auto w-full max-w-md lg:max-w-none">
-          <VendingSteps />
+          <VendingSteps machineSlug={showcase?.slug} />
         </div>
       </section>
 
