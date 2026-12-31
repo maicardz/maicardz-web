@@ -241,6 +241,14 @@ export const catalog: Record<string, CatalogEntry> = {
       "Set-Highlight: Mew R/RGB (RGB Rare) (nicht garantiert enthalten)",
     ],
   },
+  // POK-30C-CN (Bild kommt aus Nayax)
+  "111753652872116": {
+    slug: "pokemon-30th-celebration-cn",
+    name: "Pokémon 30th Celebration Booster",
+    game: "pokemon",
+    category: "booster",
+    language: "cn",
+  },
   // POK-EH-DE
   "561968296741709": {
     slug: "pokemon-erhabene-helden-de",
@@ -296,6 +304,14 @@ export const catalog: Record<string, CatalogEntry> = {
       "Inhalt: 10 zufällige Sammelkarten",
       "Set-Highlight: Umbreon ex 161/131 (SIR) (nicht garantiert enthalten)",
     ],
+  },
+  // POK-SF-DE (Bild kommt aus Nayax)
+  "43500045366975": {
+    slug: "pokemon-stuermische-funken-de",
+    name: "Pokémon Stürmische Funken Booster",
+    game: "pokemon",
+    category: "booster",
+    language: "de",
   },
   // POK-DH-DE
   "561968296741713": {

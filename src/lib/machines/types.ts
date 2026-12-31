@@ -27,6 +27,7 @@ export const languageLabels = {
   de: "Deutsch",
   en: "Englisch",
   jp: "Japanisch",
+  cn: "Chinesisch",
 } as const;
 
 export type Language = keyof typeof languageLabels;

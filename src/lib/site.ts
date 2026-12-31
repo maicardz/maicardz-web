@@ -11,7 +11,7 @@ export const siteConfig = {
   email: "info@maicardz.de",
   instagram: { handle: "maicardz.tcg", url: "https://www.instagram.com/maicardz.tcg/" },
   // Hinweisleiste über dem Header. Nach dem Gewinnspiel auf `false` setzen.
-  giveaway: true,
+  giveaway: false,
   legalNav: [
     { title: "Impressum", href: "/impressum" },
     { title: "Datenschutz", href: "/datenschutz" },
