@@ -82,6 +82,15 @@ export type NayaxConfig = {
   priceUnit?: "euro" | "cent";
 };
 
+/**
+ * Nayax übernimmt den Dateinamen unverändert in die URL, auch mit Umlauten („pokémon-….png“). `URL` kodiert sie:
+ * Next schreibt vorab geladene Bilder in den Link-Header, der nur Latin-1 erlaubt, sonst bricht der Build ab.
+ */
+function toImageUrl(value?: string | null): string | undefined {
+  if (!value || !/^https?:\/\//.test(value) || !URL.canParse(value)) return undefined;
+  return new URL(value).href;
+}
+
 export function createNayaxSource(config: NayaxConfig): InventorySource {
   const baseUrl = (config.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, "");
   const toCents = (value: number) => Math.round(config.priceUnit === "cent" ? value : value * 100);
@@ -152,7 +161,7 @@ export function createNayaxSource(config: NayaxConfig): InventorySource {
           productName: name.trim(),
           priceCents: price != null ? toCents(price) : undefined,
           stock: Math.max(0, stock),
-          imageUrl: /^https?:\/\//.test(master?.ProductPictureURL ?? "") ? master!.ProductPictureURL! : undefined,
+          imageUrl: toImageUrl(master?.ProductPictureURL),
         });
       }
 
